@@ -299,7 +299,7 @@ export function initMail({ sb, character, hud, state }) {
   const ackapa = () => (koAcik() ? koKapat() : el && !el.hidden ? (el.hidden = true) : ac());   // L / görev çubuğu: açıksa kapatır
   hud.mailBagla?.(ackapa);
   sb.channel('mail-' + me).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'mail', filter: `to_owner=eq.${character.owner}` }, ({ new: m }) => {
-    if (!m) return; hud.notice?.(m.from_name === 'MineKO Mağaza' ? 'The item you bought from the web store has arrived in your mailbox!' : m.from_char == null ? 'A new letter has arrived from the system!' : `A new letter has arrived from ${m.from_name}.`, 'esya'); yukle();
+    if (!m) return; hud.notice?.((m.from_name === 'KnightKo Mağaza' || m.from_name === 'MineKO Mağaza') ? 'The item you bought from the web store has arrived in your mailbox!' : m.from_char == null ? 'A new letter has arrived from the system!' : `A new letter has arrived from ${m.from_name}.`, 'esya'); yukle();
   }).subscribe();
   yukle();
   return { ac, ackapa, yukle, yeni: (alici = '') => { koAc('yaz').then((ok) => { if (ok) { K.alici.value = alici; (alici ? K.konu : K.alici)?.focus(); return; } ac().then(() => { gorunum = { alici }; ciz(); }); }); } };

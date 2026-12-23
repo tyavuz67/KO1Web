@@ -54,7 +54,7 @@ function kur() {
           <div><span>Knight Cash</span><b class="pus-kc">0</b></div>
           <div><span>Bonus Cash</span><b class="pus-bc">0</b></div>
         </div>
-        <img class="pus-logo" src="${V('./assets/ui/pus/mineko_logo.webp')}" alt="MineKO" draggable="false">
+        <img class="pus-logo" src="${V('./assets/ui/pus/mineko_logo.webp')}" alt="KnightKo" draggable="false">
         <div class="pus-ara">
           <div class="pus-ara-sat"><span>Item Ad:</span><input class="pus-ara-kutu" maxlength="40" placeholder="eşya adı..."><button class="pus-btn" data-k="ara">Ara</button><button class="pus-btn" data-k="kod">Kod Yükle</button></div>
           <div class="pus-ara-sat"><span class="pus-ipucu">Aramak istediğiniz eşyada geçen bir kelime...</span><button class="pus-btn" data-k="bayi">Bayiler</button></div>

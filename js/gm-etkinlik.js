@@ -53,10 +53,10 @@ export function initGmEtkinlik({ sb, character, hud }) {
       <div class="g2-bolum"><div class="g2-bas">Notice penceresi <span class="g2-ben">oyuna ilk girişte, etkinlik ya da metin varsa sağdan açılır</span></div>
         <label class="gdu-alan"><span>GM notice metni (etkinlik satırlarının altında)</span><textarea name="nt-metin" maxlength="2000" class="gds-yaz" rows="3">${esc(notice.metin || '')}</textarea></label>
         <div class="gdu-sira"><label class="gdu-tik"><input type="checkbox" name="nt-aktif"${notice.aktif !== false ? ' checked' : ''}><span>GM metnini göster</span></label>
-          <label class="gdu-tik"><input type="checkbox" name="nt-ipucu"${notice.ipucu_acik !== false ? ' checked' : ''}><span>[MineKO Tip of the Day!] göster</span></label></div>
+          <label class="gdu-tik"><input type="checkbox" name="nt-ipucu"${notice.ipucu_acik !== false ? ' checked' : ''}><span>[KnightKo Tip of the Day!] göster</span></label></div>
         <div class="g2-dugmeler"><button data-k="nt-kaydet" class="g2-ana">Notice'i kaydet</button><button data-k="nt-onizle" class="g2-ikincil">Notice penceresini önizle</button></div></div>
       <div class="g2-bolum"><div class="g2-bas">Giriş Notice <span class="g2-ben">girişten sonra, sunucu listesinden önce (en çok 3 kutu; boş bırakılan kutu gösterilmez)</span></div>
-        ${[0, 1, 2].map((i) => `<div class="gdu-sira"><label><span>Başlık ${i + 1}</span><input type="text" name="gd-b${i}" maxlength="80" value="${esc(giris[i]?.baslik || '')}" placeholder="[Welcome to MineKO]"></label></div>
+        ${[0, 1, 2].map((i) => `<div class="gdu-sira"><label><span>Başlık ${i + 1}</span><input type="text" name="gd-b${i}" maxlength="80" value="${esc(giris[i]?.baslik || '')}" placeholder="[Welcome to KnightKo]"></label></div>
         <label class="gdu-alan"><span>Metin ${i + 1}</span><textarea name="gd-m${i}" maxlength="600" class="gds-yaz" rows="2">${esc(giris[i]?.metin || '')}</textarea></label>`).join('')}
         <div class="g2-dugmeler"><button data-k="gd-kaydet" class="g2-ana">Giriş Notice'i kaydet</button></div></div>
     </div>`;

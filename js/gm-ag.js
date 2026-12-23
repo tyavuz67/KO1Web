@@ -123,7 +123,7 @@ export function initGmAg({ sb, character, hud }) {
     if (!sec) {
       const say = (k) => D.filter((n) => n.katman === k).length;
       const kontrol = kontrolKumesi();
-      return `<div class="gag-yan"><h4>MineKO ağ grafiği</h4>
+      return `<div class="gag-yan"><h4>KnightKo ağ grafiği</h4>
         <div class="gag-ozet">${KATMAN.map(([k, a, r]) => `<div><i style="background:${r}"></i>${a}<b>${say(k)}</b></div>`).join('')}
           <div><i style="background:#ccc"></i>Bağ<b>${B.length}</b></div></div>
         <div class="gag-ozet">${Object.entries(DURUM).map(([k, [a, r]]) => `<div><i style="background:${r}"></i>${a}<b>${D.filter((n) => n.durum === k).length}</b></div>`).join('')}

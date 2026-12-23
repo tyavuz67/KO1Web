@@ -816,7 +816,7 @@ export async function runLobby({ sb, session, chrBase = './assets/chr' }) {
       // önce giriş haritası ve karakterler hazırlanır (siyah ara ekran yok), sonra sahne kamerayla açılır
       const nation = pickedNation || chars.find(Boolean)?.nation || 1;
       const needLoad = stage.nation !== nation || !stage.group;
-      const wait = needLoad || !actors.length ? message({ title: server?.name || 'MineKO', text: 'Loading…', bekle: true }) : null;
+      const wait = needLoad || !actors.length ? message({ title: server?.name || 'KnightKo', text: 'Loading…', bekle: true }) : null;
       await Promise.all([
         Promise.race([loadStage(nation), new Promise((r) => setTimeout(r, 30000))]),
         placeActors(),

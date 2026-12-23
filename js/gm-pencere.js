@@ -109,7 +109,7 @@ export function initGmWindow({ state, player, sb, character, zone, zoneName = ()
             <div class="g2-gorsel"><div class="g2-onizle" style="background-image:url('${r.gorsel ? r.gorsel : (window.KO_V ? window.KO_V(VARSAYILAN_GORSEL) : VARSAYILAN_GORSEL)}')"></div>
               <div class="g2-olcu">Önerilen görsel: <b>${ol.w} × ${ol.h} px</b><br>Oran ${(+r.genislik).toFixed(1)} : ${(+r.yukseklik).toFixed(1)} (dikey). Yatay görsel yüklersen 90° çevrilip dikey bayrağa yerleştirilir.</div>
               <label class="g2-dosya">Görsel değiştir<input type="file" accept="image/*" name="rk-dosya"></label>
-              <button data-k="rk-varsayilan" class="g2-ikincil" ${r.gorsel ? '' : 'disabled'}>Varsayılan MineKO bayrağı</button></div>
+              <button data-k="rk-varsayilan" class="g2-ikincil" ${r.gorsel ? '' : 'disabled'}>Varsayılan KnightKo bayrağı</button></div>
           </div>
           <div class="g2-dugmeler"><button data-k="rk-kaydet" class="g2-ana">Kaydet</button><button data-k="rk-buraya" class="g2-ikincil" title="X ve Z bulunduğun yer, Y zemin + 0">Konumuma taşı</button><button data-k="rk-git" class="g2-ikincil" ${r.zone === zone ? '' : 'disabled'}>Yanına git</button></div>
         </div>` : '<p class="ay-not">Düzenlemek için listeden bir alan seç.</p>'}`;
@@ -303,7 +303,7 @@ export function initGmWindow({ state, player, sb, character, zone, zoneName = ()
       win = document.createElement('div'); win.id = 'gm-pencere'; win.className = 'gm2';
       const KISA = { hesaplar: 'Hesaplar', proje: 'Proje', saat: 'Saat', konum: 'Konum', dunya: 'Dünya', kule: 'Kuleler', mob: 'Moblar', npc: "NPC'ler", reklam: 'Reklam', veri: 'Eşyalar', baslangic: 'Başlangıç', meslek: 'Meslekler', oyuncular: 'Oyuncular', donusum: 'Dönüşüm', destek: 'Destek', duyuru: 'Duyurular', etkinlik: 'Etkinlik', gmler: "GM'ler", ayarlar: 'Ayarlar', mineguard: 'Ceza takip' };
       const grup = (ad, l) => `<div class="gm2-grup">${ad === 'Eşya ve ekonomi' ? '<span class="gm2-uzun">Eşya ve ekonomi</span><span class="gm2-kisa">Ekonomi</span>' : ad}</div>` + l.map(([t, a]) => `<button data-t="${t}"><span class="gm2-uzun">${a}</span><span class="gm2-kisa">${KISA[t] || a}</span></button>`).join('');
-      win.innerHTML = `<div class="gm2-ust ay-baslik"><span class="gm2-logo" title="MineKO Yönetim Paneli"><img src="./assets/ui/pus/mineko_logo.webp" alt="MineKO" draggable="false"></span><b>Yönetim Paneli</b><span class="gm2-ayrac">/</span><span class="gm2-sayfa"></span>
+      win.innerHTML = `<div class="gm2-ust ay-baslik"><span class="gm2-logo" title="KnightKo Yönetim Paneli"><img src="./assets/ui/pus/mineko_logo.webp" alt="KnightKo" draggable="false"></span><b>Yönetim Paneli</b><span class="gm2-ayrac">/</span><span class="gm2-sayfa"></span>
           <span class="gm2-bilgi">${esc(character.name || '')} · ${esc(zoneName())}</span>
           <label class="gm2-saydam" title="Panel saydamlığı"><span>Saydamlık</span><input type="range" name="gm-saydam" min="35" max="100" step="5" value="${gmSaydam}"><em>%${gmSaydam}</em></label>
           <button class="gm2-tam" data-k="tam" title="Tam ekran (F11 gibi panel tüm ekranı kaplar)"><i></i></button><button class="gm2-gizle" data-k="gizle" title="Paneli gizle / göster (yalnız başlık kalır)"><i></i></button><button class="gm2-kapat" data-k="kapat" title="Kapat (Esc)">✕</button></div>
@@ -398,7 +398,7 @@ export function initGmWindow({ state, player, sb, character, zone, zoneName = ()
     if (k === 'rk-kaydet') return rkKaydet(r.id, rkDeger());
     if (k === 'rk-buraya') { const p = here(); return rkKaydet(r.id, { zone, x: p.x, z: p.z, y: +(state.heightAt?.(p.x, p.z) ?? r.y).toFixed(1) }, `${r.kod} moved to your position.`); }
     if (k === 'rk-git') { teleport(Number(r.x), Number(r.z) - 6); return; }
-    if (k === 'rk-varsayilan') return rkKaydet(r.id, { gorsel: null }, `${r.kod}: default MineKO banner.`);
+    if (k === 'rk-varsayilan') return rkKaydet(r.id, { gorsel: null }, `${r.kod}: default KnightKo banner.`);
   }
   // yüklenen görsel: yatay ise 90° çevrilir, bayrak oranına kırpılır (ortadan), önerilen ölçüye indirilip WebP olarak kaydedilir
   async function reklamGorsel(dosya) {

@@ -69,6 +69,7 @@ export function startBayraklar({ sb, zone, world }) {
     const L = j?.[zone]; if (!L) return;
     const yk = new THREE.TextureLoader(), dok = {};
     L.forEach((f, i) => {
+      if (/^mineko/.test(f.d)) return;
       const tex = dok[f.d] ||= (() => { const x = yk.load(`./assets/bayrak/${f.d}.webp`); x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 4; return x; })();
       const kok = new THREE.Object3D(); kok.matrixAutoUpdate = false; kok.matrix.copy(koMatris3(f.p, f.q, f.s)); grup.add(kok);
       const geo = new THREE.PlaneGeometry(KW, KH, 12, 10); geo.translate(KW / 2, KH / 2, 0);

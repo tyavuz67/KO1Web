@@ -10,7 +10,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 
 // güncelleme notları (en yeni üstte) — tür: yeni / duzenleme / hata
 export const NOTLAR = [
-  { tur: 'yeni', etiket: 'NEW', baslik: 'New Features', tarih: '23.10.2026', maddeler: ['The web-based MineKO service is live.', 'New starter events have been added.', 'Premium systems have been activated.', 'In-game balance has been updated.'] },
+  { tur: 'yeni', etiket: 'NEW', baslik: 'New Features', tarih: '23.10.2026', maddeler: ['The web-based KnightKo service is live.', 'New starter events have been added.', 'Premium systems have been activated.', 'In-game balance has been updated.'] },
   { tur: 'duzenleme', etiket: 'UPDATE', baslik: 'Balance and Improvements', tarih: '20.10.2026', maddeler: ['Skill balance of some classes has been updated.', 'In-game performance has been improved.', 'Issues with map transitions have been fixed.'] },
   { tur: 'hata', etiket: 'BUG FIX', baslik: 'Bug Fixes', tarih: '18.10.2026', maddeler: ['A quest progress bug has been fixed.', 'Some NPCs no longer get stuck.', 'Minor game client bugs have been fixed.'] },
 ];

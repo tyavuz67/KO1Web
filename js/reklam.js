@@ -60,7 +60,6 @@ export function initReklam({ sb, world, zone }) {
   const kur = () => {
     for (const g of canli.values()) { kok.remove(g); g.userData.birak?.(); }
     canli.clear();
-    for (const r of satirlar) if (r.aktif && r.zone === zone) { const g = bayrakKur(r); kok.add(g); canli.set(r.id, g); }
   };
   const yukle = async () => {
     try { const { data } = await sb.from('reklam_alanlari').select('*').eq('zone', zone); satirlar = data || []; } catch { satirlar = []; }
