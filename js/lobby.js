@@ -623,16 +623,17 @@ export async function runLobby({ sb, session, chrBase = './assets/chr' }) {
         pusL.el.hidden = false;
       } catch (e) { console.warn('PowerUp Store panosu', e); }
     }
-    // (7.11) GM hesabı: sunucu listesinin sağ üstünde tam ekran ve tablet modu düğmeleri (tablet modu oyunda da sürer: GM paneli → Ayarlar)
+    // (7.11) sunucu listesi / karakter seçimi: sağ üstte tam ekran ve tablet modu düğmeleri (tablet modu oyunda da sürer)
     async function gmUstDugmeler() {
+      const T = await import('./tablet.js');
+      if (T.tabletAcik()) T.tabletUygula();
       if (root.querySelector('#ko-gm-ust')) return;
       let gm = false; try { gm = !!sessionStorage.getItem('ko-ayrik'); } catch {}
       if (!gm) gm = await gmHesap();
-      if (!gm || !root.isConnected || root.querySelector('#ko-gm-ust')) return;
-      const T = await import('./tablet.js');
-      if (T.tabletAcik()) T.tabletUygula();
+      if (!root.isConnected || root.querySelector('#ko-gm-ust')) return;
+      if (!gm) { T.tabletUygula({ acik: T.tabletAcik() }); return; }
       const bar = document.createElement('div'); bar.id = 'ko-gm-ust';
-      bar.innerHTML = '<button data-k="tablet" title="Tablet mode"><svg viewBox="0 0 24 24"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg></button>'
+      bar.innerHTML = '<button data-k="tablet" title="Tablet / Mobil mod"><svg viewBox="0 0 24 24"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg></button>'
         + '<button data-k="tam" title="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>';
       const durum = () => { bar.querySelector('[data-k=tablet]').classList.toggle('acik', T.tabletAcik()); bar.querySelector('[data-k=tam]').classList.toggle('acik', T.tamEkranda()); };
       bar.addEventListener('pointerdown', (e) => e.stopPropagation());
@@ -643,7 +644,9 @@ export async function runLobby({ sb, session, chrBase = './assets/chr' }) {
         durum();
       });
       const fs = () => { if (!bar.isConnected) { document.removeEventListener('fullscreenchange', fs); document.removeEventListener('webkitfullscreenchange', fs); return; } durum(); };
+      const tb = () => { if (!bar.isConnected) { removeEventListener('ko-tablet', tb); return; } durum(); };
       document.addEventListener('fullscreenchange', fs); document.addEventListener('webkitfullscreenchange', fs);
+      addEventListener('ko-tablet', tb);
       durum(); root.append(bar);
     }
     async function serverScreen() {

@@ -751,6 +751,40 @@ function sohbetRe(add) {
   }
   setTimeout(() => { if (hud._iq) { const q = hud._iq; hud._iq = null; for (const [t, k] of q) hud.info(t, k); } }, 0);
   olcekTutamak(inf.el, 'bilgi', 'sol');
+
+  // Sohbet & Bilgi kutuları: Küçült/Büyüt ve Gizle/Aç düğmeleri
+  const kutuKontrol = (el, key, ad) => {
+    const K_G = `ko-${key}-gizli`, K_K = `ko-${key}-kucuk`;
+    let gizli = false, kucuk = false;
+    try { gizli = localStorage.getItem(K_G) === '1'; kucuk = localStorage.getItem(K_K) === '1'; } catch { }
+    const bar = document.createElement('div');
+    bar.className = 'ko-kutu-kontrol';
+    bar.innerHTML = `<button type="button" data-a="boy" title="Küçült / Büyüt"></button><button type="button" data-a="gizle" title="Gizle / Aç">✕</button>`;
+    const acBtn = document.createElement('button');
+    acBtn.type = 'button';
+    acBtn.className = `ko-kutu-ac ko-kutu-ac-${key}`;
+    acBtn.textContent = `${ad} Aç`;
+    const uygula = () => {
+      el.classList.toggle('ko-kutu-gizli', gizli);
+      el.classList.toggle('ko-kutu-kucuk', kucuk);
+      bar.querySelector('[data-a="boy"]').textContent = kucuk ? '+' : '−';
+      acBtn.hidden = !gizli;
+    };
+    bar.addEventListener('pointerdown', (e) => e.stopPropagation());
+    bar.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const a = e.target.closest('button')?.dataset.a;
+      if (a === 'boy') { kucuk = !kucuk; try { localStorage.setItem(K_K, kucuk ? '1' : '0'); } catch { } uygula(); }
+      if (a === 'gizle') { gizli = true; try { localStorage.setItem(K_G, '1'); } catch { } uygula(); }
+    });
+    acBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
+    acBtn.addEventListener('click', (e) => { e.stopPropagation(); gizli = false; try { localStorage.setItem(K_G, '0'); } catch { } uygula(); });
+    el.append(bar);
+    (el.parentElement || document.body).append(acBtn);
+    uygula();
+  };
+  kutuKontrol(ch.el, 'sohbet', 'Sohbet');
+  kutuKontrol(inf.el, 'bilgi', 'Bilgi');
   return ch;
 }
 

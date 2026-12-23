@@ -5489,3 +5489,565 @@ html.ko-tablet-ui-gizli #ko-joy, html.ko-tablet-ui-gizli #ko-atak { display: non
 .hd-drop .cg-drop-oge { background: rgba(0,0,0,.55); border-color: #5b4a2c; }
 /* (8.11) Drop List başlığı ince (kalın değil) */
 .hd-drop > .ay-baslik { font: normal 13px Arial, sans-serif !important; font-weight: 400 !important; }
+
+html.ko-tablet #kohud .ko-hotkey,
+html.ko-tablet #kohud .ko-hotkey-ek {
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Mobil / Tablet Modu — Resimdeki dairesel skill pad + saldırı + hedef + sanal joystick + üst araçlar */
+#ko-lobi-tablet-btn {
+  position: fixed;
+  left: max(14px, env(safe-area-inset-left));
+  bottom: max(58px, env(safe-area-inset-bottom));
+  z-index: 10002;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1.5px solid #d4af37;
+  background: rgba(20, 24, 33, 0.9);
+  color: #ffd54f;
+  font: 800 12px/1 system-ui, -apple-system, sans-serif;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+#ko-lobi-tablet-btn.acik {
+  background: linear-gradient(180deg, #f3d478, #c4982c);
+  color: #141008;
+  border-color: #fff0b8;
+}
+
+#ko-mobile-pad {
+  --pad-scale: 1;
+  position: fixed;
+  right: max(10px, env(safe-area-inset-right));
+  bottom: max(46px, env(safe-area-inset-bottom));
+  z-index: 2147482000;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  pointer-events: none;
+  user-select: none;
+  touch-action: none;
+  transform: scale(var(--pad-scale));
+  transform-origin: bottom right;
+}
+.ko-mp-ust {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: 4px;
+  pointer-events: auto;
+}
+.ko-mp-sayfa {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(12, 14, 20, 0.72);
+  border: 1.5px solid rgba(218, 180, 92, 0.75);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+}
+.ko-mp-sayfa button {
+  all: unset;
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #3a5d8c, #18273e);
+  border: 1.5px solid #e6c675;
+  color: #fff6d6;
+  font: 700 12px Arial, sans-serif;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.ko-mp-sayfa button:active { transform: scale(0.9); filter: brightness(1.25); }
+#ko-mp-sayfa-no {
+  min-width: 18px;
+  text-align: center;
+  color: #fff8de;
+  font: 800 15px/1 Arial, sans-serif;
+  text-shadow: 0 1px 2px #000;
+}
+#ko-mp-kilit {
+  all: unset;
+  box-sizing: border-box;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(16, 18, 24, 0.78);
+  border: 1.5px solid rgba(212, 175, 55, 0.75);
+  color: #f3d478;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#ko-mp-kilit svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#ko-mp-kilit.acik { background: #d4af37; color: #161108; border-color: #fff2bd; }
+
+#ko-mp-halka {
+  position: relative;
+  width: 304px;
+  height: 222px;
+  pointer-events: none;
+}
+
+:where(#ko-mp-halka button) {
+  all: unset;
+  box-sizing: border-box;
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.08s ease, filter 0.08s ease;
+}
+#ko-mp-halka button.basili { transform: scale(0.9); filter: brightness(1.25); }
+
+/* 8 skill yuvası (2 yay) */
+.ko-mp-slot {
+  width: 52px;
+  height: 52px;
+  background: radial-gradient(circle at 40% 35%, rgba(28, 30, 38, 0.9), rgba(8, 9, 12, 0.94));
+  border: 2.5px solid #d9d0b8;
+  box-shadow: 0 0 0 1.5px rgba(24, 20, 14, 0.92), inset 0 0 8px rgba(0, 0, 0, 0.85), 0 4px 10px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+  padding: 0;
+}
+.ko-mp-slot.dolu {
+  border-color: #e6c675;
+  box-shadow: 0 0 0 1.5px rgba(24, 18, 10, 0.92), inset 0 0 6px rgba(0, 0, 0, 0.7), 0 4px 10px rgba(0, 0, 0, 0.6);
+}
+.ko-mp-slot.kapali { filter: grayscale(0.9) brightness(0.65); }
+#ko-mobile-pad.duzenle .ko-mp-slot {
+  border-style: dashed;
+  border-color: #ffe07d;
+}
+.ko-mp-ikon {
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.ko-mp-ikon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.ko-mp-sprite {
+  display: block;
+  width: 40px;
+  height: 40px;
+  pointer-events: none;
+}
+.ko-mp-num {
+  position: relative;
+  z-index: 2;
+  color: rgba(246, 232, 190, 0.65);
+  font: 700 12px/1 Arial, sans-serif;
+  text-shadow: 0 1px 2px #000;
+  pointer-events: none;
+}
+.ko-mp-bekleme {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  z-index: 3;
+  pointer-events: none;
+}
+.ko-mp-adet {
+  position: absolute;
+  right: 5px;
+  bottom: 4px;
+  z-index: 4;
+  padding: 0 3px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.65);
+  color: #fff6cf;
+  font: 700 10px/1.2 Arial, sans-serif;
+  text-shadow: 0 1px 1px #000;
+  pointer-events: none;
+}
+
+/* Büyük merkezi Saldırı (R) düğmesi */
+#ko-mp-atak {
+  left: 132px;
+  top: 108px;
+  width: 96px;
+  height: 96px;
+  background: radial-gradient(circle at 38% 32%, #e0412c, #8e1810 62%, #470a06 100%);
+  border: 3.5px solid #f0c96d;
+  box-shadow: 0 0 0 2px rgba(28, 16, 8, 0.9), 0 0 18px rgba(255, 110, 60, 0.45), inset 0 0 14px rgba(0, 0, 0, 0.55);
+}
+#ko-mp-atak svg { width: 58px; height: 58px; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.7)); }
+
+/* Sağdaki 3 Düğme: Üst Town, Orta Mob (Z), Alt Oyuncu */
+#ko-mp-town {
+  left: 248px;
+  top: 24px;
+  width: 44px;
+  height: 44px;
+  background: radial-gradient(circle at 38% 32%, #4a6e32, #223816 100%);
+  border: 2px solid #f0c96d;
+  color: #fff6d2;
+  font: 800 10px/1 Arial, sans-serif;
+  letter-spacing: 0.3px;
+  box-shadow: 0 0 0 1.5px rgba(20, 14, 8, 0.9), 0 4px 10px rgba(0, 0, 0, 0.6);
+}
+#ko-mp-hedef-mob {
+  left: 242px;
+  top: 76px;
+  width: 56px;
+  height: 56px;
+  background: radial-gradient(circle at 40% 35%, rgba(44, 72, 116, 0.92), rgba(14, 24, 42, 0.95));
+  border: 2.5px solid #f0c96d;
+  box-shadow: 0 0 0 1.5px rgba(20, 14, 8, 0.9), 0 4px 10px rgba(0, 0, 0, 0.6);
+}
+#ko-mp-hedef-oyuncu {
+  left: 236px;
+  top: 146px;
+  width: 60px;
+  height: 60px;
+  background: radial-gradient(circle at 40% 35%, rgba(128, 28, 24, 0.92), rgba(46, 10, 10, 0.95));
+  border: 2.5px solid #f0c96d;
+  box-shadow: 0 0 0 1.5px rgba(20, 14, 8, 0.9), 0 4px 10px rgba(0, 0, 0, 0.6);
+}
+#ko-mp-hedef-mob svg,
+#ko-mp-hedef-oyuncu svg { width: 38px; height: 38px; pointer-events: none; }
+
+/* Sol alt Sanal Joystick */
+#ko-joy-alan {
+  --joy-scale: 1;
+  position: fixed;
+  left: max(22px, env(safe-area-inset-left));
+  bottom: max(96px, calc(env(safe-area-inset-bottom) + 68px));
+  width: 132px;
+  height: 132px;
+  z-index: 2147481990;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transform: scale(var(--joy-scale));
+  transform-origin: bottom left;
+}
+#ko-joy-alan.duzenle .ko-joy-dis {
+  border-style: dashed;
+  border-color: #ffe07d;
+  cursor: move;
+}
+.ko-joy-dis {
+  position: relative;
+  width: 118px;
+  height: 118px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(20, 18, 14, 0.28) 0 56%, rgba(20, 18, 14, 0.56) 57% 100%);
+  border: 2px solid rgba(226, 184, 90, 0.6);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4), inset 0 0 16px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+.ko-joy-topuz {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 50px;
+  height: 50px;
+  margin: -25px 0 0 -25px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, #fae09a, #c2933a 58%, #6d4f1c);
+  border: 2px solid #fff2c7;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+  transition: transform 0.08s ease-out;
+}
+#ko-joy-alan.aktif .ko-joy-dis { border-color: #f6d57a; }
+#ko-joy-alan.aktif .ko-joy-topuz { transition: none; }
+
+/* Sağ üst araç düğmeleri (resimdeki gibi küçük yuvarlak altın simgeler) */
+#ko-tablet-arac {
+  position: fixed;
+  top: max(92px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  z-index: 2147482000;
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+#ko-tablet-arac .ko-arac-ic {
+  display: grid;
+  grid-template-columns: repeat(3, 38px);
+  gap: 6px;
+}
+#ko-tablet-arac.kapali .ko-arac-ic {
+  display: none;
+}
+#ko-arac-gizle {
+  all: unset;
+  box-sizing: border-box;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(18, 14, 9, 0.9);
+  border: 1.5px solid #d4af4f;
+  color: #f7e4b2;
+  font: 700 11px/1 Arial, sans-serif;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+}
+#ko-tablet-arac .ko-arac-ic button {
+  all: unset;
+  box-sizing: border-box;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgba(56, 44, 24, 0.9), rgba(18, 14, 9, 0.92));
+  border: 1.8px solid #d4af4f;
+  color: #f7e4b2;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+#ko-tablet-arac .ko-arac-ic button:active { transform: scale(0.9); background: #c4982c; color: #1a1206; }
+#ko-tablet-arac svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+
+/* Slot silme (×) rozeti (kilit açıkken) */
+.ko-mp-sil {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  z-index: 6;
+  width: 17px;
+  height: 17px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #b91c1c;
+  border: 1px solid #ffd58a;
+  color: #fff;
+  font: 800 12px/1 Arial, sans-serif;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+}
+
+/* Soldaki dikey Can/Mana barını tamamen kaldır */
+.ko-hud-cubuk { display: none !important; }
+
+/* Sohbet & Bilgi kutuları: Gizle/Aç ve Küçült/Büyüt */
+.ko-kutu-gizli { display: none !important; }
+.ko-chat-re.ko-kutu-kucuk { transform: scale(0.72); transform-origin: bottom left; }
+.ko-info-re.ko-kutu-kucuk { transform: scale(0.72); transform-origin: bottom right; }
+.ko-kutu-kontrol {
+  position: absolute;
+  top: -22px;
+  right: 4px;
+  z-index: 20;
+  display: flex;
+  gap: 4px;
+  pointer-events: auto;
+}
+.ko-kutu-kontrol button {
+  all: unset;
+  box-sizing: border-box;
+  width: 22px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  background: rgba(16, 14, 10, 0.88);
+  border: 1px solid #b8913f;
+  color: #f6e7bd;
+  font: 700 12px/1 Arial, sans-serif;
+  cursor: pointer;
+}
+.ko-kutu-kontrol button:active { background: #b8913f; color: #1a1206; }
+.ko-kutu-ac {
+  position: fixed;
+  bottom: 42px;
+  z-index: 4150;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(16, 14, 10, 0.88);
+  border: 1px solid #b8913f;
+  color: #f6e7bd;
+  font: 700 11px/1.2 Arial, sans-serif;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.ko-kutu-ac-sohbet { left: 8px; }
+.ko-kutu-ac-bilgi { right: 8px; }
+
+/* Tablet / Mobil modda 1. resimdeki kalabalığı kaldır (Genie & Saat/Takvim ancak 2. resimdeki düğmeden açılır) */
+html.ko-tablet:not(.ko-mobil-genie-acik) .ko-genie-sub { display: none !important; }
+html.ko-tablet:not(.ko-mobil-takvim-acik) .ko-ust-simge { display: none !important; }
+html.ko-tablet .ko-genie-sub,
+html.ko-tablet .ko-genie { zoom: var(--genie-scale, 1); }
+
+/* ARES(SOLO) - 1 üst sunucu şeridini küçült */
+html.ko-tablet #ust-dugmeler { width: 118px !important; right: 4px !important; }
+html.ko-tablet #ust-dugmeler button { height: 20px !important; font-size: 10px !important; }
+html.ko-tablet #ust-dugmeler .ud-ko [data-id="txt"] { font-size: 10px !important; }
+
+/* Mobil Button & UI Scale Ayar Paneli */
+#ko-buton-ayar {
+  position: fixed;
+  top: max(136px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  width: 248px;
+  z-index: 2147482100;
+  background: rgba(12, 13, 18, 0.94);
+  border: 1.5px solid #c9a24a;
+  border-radius: 8px;
+  padding: 10px 12px;
+  color: #f3e8c8;
+  font: 600 12px/1.3 Arial, sans-serif;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.72);
+  pointer-events: auto;
+}
+.kba-bas {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(201, 162, 74, 0.35);
+  color: #ffe28a;
+  font-weight: 700;
+}
+#kba-kapat {
+  all: unset;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+}
+.kba-satir { margin-bottom: 8px; }
+.kba-ust {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+  font-size: 11.5px;
+}
+.kba-ust b { color: #67d4ff; font-weight: 700; }
+.kba-kont {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.kba-kont button {
+  all: unset;
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  background: #1f2430;
+  border: 1px solid #b8913f;
+  color: #ffe08a;
+  font: 700 12px/1 Arial, sans-serif;
+  cursor: pointer;
+}
+.kba-kont input[type="range"] { flex: 1; accent-color: #d4af37; }
+.kba-alt {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+.kba-alt button {
+  all: unset;
+  box-sizing: border-box;
+  flex: 1;
+  padding: 6px 6px;
+  text-align: center;
+  border-radius: 5px;
+  background: #1b222e;
+  border: 1px solid #9f7d34;
+  color: #f6e7bd;
+  font: 700 11px/1.2 Arial, sans-serif;
+  cursor: pointer;
+}
+
+html.ko-tablet-ui-gizli #ko-mobile-pad,
+html.ko-tablet-ui-gizli #ko-joy-alan { display: none !important; }
+html.ko-tablet-ui-gizli #ko-tablet-arac button:not([data-a="ui"]):not([data-a="exit"]) { opacity: 0.45; }
+
+/* Telefon & küçük tablet ölçeklemesi */
+@media (max-width: 960px), (max-height: 560px) {
+  #ko-mobile-pad { --pad-scale: 0.84; bottom: max(38px, env(safe-area-inset-bottom)); right: max(6px, env(safe-area-inset-right)); }
+  #ko-joy-alan { width: 112px; height: 112px; left: max(18px, env(safe-area-inset-left)); bottom: max(84px, calc(env(safe-area-inset-bottom) + 56px)); }
+  .ko-joy-dis { width: 100px; height: 100px; }
+  .ko-joy-topuz { width: 42px; height: 42px; margin: -21px 0 0 -21px; }
+  #ko-tablet-arac { top: max(76px, env(safe-area-inset-top)); }
+  #ko-tablet-arac .ko-arac-ic { grid-template-columns: repeat(3, 34px); gap: 5px; }
+  #ko-tablet-arac .ko-arac-ic button { width: 34px; height: 34px; }
+}
+@media (max-width: 720px), (max-height: 430px) {
+  #ko-mobile-pad { --pad-scale: 0.7; bottom: max(32px, env(safe-area-inset-bottom)); }
+  #ko-joy-alan { width: 96px; height: 96px; bottom: max(74px, calc(env(safe-area-inset-bottom) + 48px)); }
+  .ko-joy-dis { width: 88px; height: 88px; }
+  .ko-joy-topuz { width: 38px; height: 38px; margin: -19px 0 0 -19px; }
+}
+@media (max-width: 520px) {
+  #ko-mobile-pad { --pad-scale: 0.56; bottom: max(28px, env(safe-area-inset-bottom)); right: 4px; }
+  #ko-joy-alan { width: 84px; height: 84px; left: 12px; bottom: max(68px, calc(env(safe-area-inset-bottom) + 42px)); }
+  .ko-joy-dis { width: 76px; height: 76px; }
+  .ko-joy-topuz { width: 32px; height: 32px; margin: -16px 0 0 -16px; }
+}
+
+/* Mobil/Tablet modda Character Info ve Skill pencereleri daha kompakt olsun */
+html.ko-tablet .ko-bilgi,
+html.ko-tablet .ko-klan,
+html.ko-tablet .ko-basarim,
+html.ko-tablet .ko-arkadas,
+html.ko-tablet .ko-unvan,
+html.ko-tablet .ko-skill {
+  transform: scale(0.84);
+  transform-origin: center center;
+}
+
+/* MYKO / KO Koyu Taş & Altın Tema Dokunuşu */
+#ko-mobile-pad .ko-mp-ust {
+  background: linear-gradient(180deg, rgba(28, 22, 14, 0.86), rgba(12, 9, 6, 0.9));
+  border: 1px solid rgba(201, 162, 74, 0.55);
+  border-radius: 999px;
+  padding: 2px 4px;
+}
+#pus-pencere .pus-ic {
+  background: linear-gradient(180deg, #1b1610 0%, #100d09 100%) !important;
+  border: 1px solid #6b5228;
+}
+#pus-pencere .pus-kutu {
+  background: linear-gradient(180deg, rgba(36, 28, 18, 0.92), rgba(18, 14, 10, 0.95)) !important;
+  border-color: #705528 !important;
+}
+

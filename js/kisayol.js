@@ -268,6 +268,16 @@ export function initKisayol({ character, state, hud }) {
     hud.info?.(`${s.ad} has been placed on the shortcut bar (page ${bos.pg}, slot ${bos.i % 10}).`, 'beceri');
   });
 
+  // Dışarıdan yuva temizleme (mobil pad sürükleyip bırakma / × düğmesi)
+  addEventListener('ko-kisayol-kaldir', (e) => {
+    const { pg = sayfa, i } = e.detail || {};
+    if (!i || !atama[pg]?.[i]) return;
+    const id = atama[pg][i];
+    delete atama[pg][i];
+    if (String(sagTik) === String(id)) { sagTik = null; sagKaydet(); }
+    kaydet(); ciz();
+  });
+
   // Kaishan: yetenekler sıfırlanınca kısayol çubuğunun 8 sayfasının tamamı (yetenek + eşya kısayolları) ve sağ tık ataması boşaltılır
   addEventListener('ko-yetenek-sifirlandi', () => {
     // (6.11) Save Quickslot kayıtları da silinir (kullanılacak çubuk sayısı ayarı kalır)

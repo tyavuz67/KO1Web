@@ -519,10 +519,73 @@ addEventListener('keyup', (e) => state.keys.delete(e.code));
 addEventListener('blur', () => state.keys.clear());
 
 let drag = null;
+let touchState = null;
 state.fareYurut = () => !!(drag && drag.yurut && drag.btn === 0);   // (4.11) fareyi basılı tutarak yürüme: menzildeki hedefe yetenek durmadan / dönmeden atılır
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 canvas.addEventListener('mousedown', (e) => { if (e.button === 1) e.preventDefault(); });   // tekerlek tıklaması tarayıcının otomatik kaydırmasını açmasın
+
+// Doğrudan TouchEvent: mobil/tablet tarayıcılarda tek parmakla kamera çevirme + 2 parmakla yakınlaştırma/uzaklaştırma
+canvas.addEventListener('touchstart', (e) => {
+  if (e.touches.length >= 2) {
+    e.preventDefault();
+    const t0 = e.touches[0], t1 = e.touches[1];
+    touchState = { mode: 'pinch', dist: Math.hypot(t0.clientX - t1.clientX, t0.clientY - t1.clientY), moved: 99 };
+    return;
+  }
+  if (e.touches.length === 1) {
+    const t = e.touches[0];
+    touchState = { mode: 'pan', x: t.clientX, y: t.clientY, sx: t.clientX, sy: t.clientY, moved: 0 };
+  }
+}, { passive: false });
+
+canvas.addEventListener('touchmove', (e) => {
+  if (!touchState) return;
+  e.preventDefault();
+  if (e.touches.length >= 2) {
+    const t0 = e.touches[0], t1 = e.touches[1];
+    const d = Math.hypot(t0.clientX - t1.clientX, t0.clientY - t1.clientY);
+    if (touchState.mode === 'pinch' && touchState.dist > 0) {
+      state.camDist = THREE.MathUtils.clamp(state.camDist * (touchState.dist / Math.max(10, d)), 4, 26);
+    }
+    touchState.mode = 'pinch';
+    touchState.dist = d;
+    touchState.moved = 99;
+    return;
+  }
+  if (e.touches.length === 1 && touchState.mode === 'pan') {
+    const t = e.touches[0];
+    const dx = t.clientX - touchState.x, dy = t.clientY - touchState.y;
+    touchState.x = t.clientX; touchState.y = t.clientY;
+    touchState.moved += Math.abs(dx) + Math.abs(dy);
+    if (touchState.moved > 5) {
+      state.camYaw += dx * 0.007 * Math.max(0.2, (Number(window.koSecenek?.fareHiz) || 5) / 5);
+      state.camPitch = THREE.MathUtils.clamp(state.camPitch + dy * 0.005, 0.05, 1.4);
+    }
+  }
+}, { passive: false });
+
+canvas.addEventListener('touchend', (e) => {
+  if (!touchState) return;
+  if (e.touches.length === 0) {
+    if (touchState.mode === 'pan' && touchState.moved <= 8) {
+      const ev = { clientX: touchState.sx, clientY: touchState.sy, button: 0 };
+      if (state.loot?.onClick(ev)) { state.npcs?.select?.(null); state.arena?.birak(); }
+      else if (state.npcUi?.click(ev)) { state.arena?.birak(); }
+      else if (state.combat?.onClick(ev)) { state.arena?.birak(); }
+      else if (state.ors?.click(ev) || state.kapi?.click(ev)) { state.arena?.birak(); }
+      else { clickMove(ev); }
+    }
+    touchState = null;
+  } else if (e.touches.length === 1) {
+    const t = e.touches[0];
+    touchState = { mode: 'pan', x: t.clientX, y: t.clientY, sx: t.clientX, sy: t.clientY, moved: 99 };
+  }
+}, { passive: false });
+
+canvas.addEventListener('touchcancel', () => { touchState = null; });
+
 canvas.addEventListener('pointerdown', (e) => {
+  if (e.pointerType === 'touch') return;
   // fare tekerleği tıklaması: yalnız kamera açısı 180° döner (karakter dönmez) — ~0,4 sn'de kayarak (döngüde state.donus)
   if (e.button === 1) { e.preventDefault(); state.donus = (state.donus || 0) + Math.PI; return; }   // kamera dönüşü: otururken de (kalkma sorusu yok)
   try { canvas.setPointerCapture(e.pointerId); } catch {}
@@ -1158,7 +1221,9 @@ $('mini-dot').addEventListener('click', (e) => {
             const { initGmWindow } = await import('./gm-pencere.js');
             state.gmWin = initGmWindow({ state, player, sb: BOOT.sb, character: BOOT.character, zone: ZONE, zoneName: () => hud.zoneName || ZONE, hud, say: (t, cls) => addLine(null, t, 0, cls), towers: () => state.towers });
             ustDugmeler();
-            { const T = await import('./tablet.js'); if (T.tabletAcik()) T.tabletUygula({ state }); }   // (7.11) GM tablet modu (sunucu listesi / GM paneli ayarlarından açılır)
+    // Tüm karakterler (normal + GM): tablet/mobil modu kontrolü ve oyun içi aç/kapat düğmesi
+    import('./tablet.js').then((T) => { T.tabletUygula({ state, hud, remotes, character: BOOT?.character, acik: T.tabletAcik() }); }).catch((e) => console.warn('tablet', e));
+            { const T = await import('./tablet.js'); if (T.tabletAcik()) T.tabletUygula({ state, hud, remotes, character: BOOT?.character }); }   // (7.11) tablet/mobil modu
           }
         }
       }).catch((e) => console.warn('NPC', e));
@@ -1474,6 +1539,8 @@ $('mini-dot').addEventListener('click', (e) => {
     state.net?.yuklendi?.();   // (8.11) artık diğer oyuncular beni görür
     try { sessionStorage.removeItem('ko-yukleniyor'); } catch {}   // yükleme bitti: artık F5 girişe atmaz (oyun içi F5 normal)
     ustDugmeler();
+    // Tüm karakterler (normal + GM): tablet/mobil modu kontrolü ve oyun içi aç/kapat düğmesi
+    import('./tablet.js').then((T) => { T.tabletUygula({ state, hud, remotes, character: BOOT?.character, acik: T.tabletAcik() }); }).catch((e) => console.warn('tablet', e));
     // KO giriş koruması: 5 sn hafif saydam, hasar yemez (sunucu koruma_baslat — oturum başına bir kez)
     BOOT?.sb?.rpc('koruma_baslat', { p_char: BOOT.character.id }).then(({ data }) => {
       if (!data?.ok) return; const sn = Number(data.sure) || 5;
