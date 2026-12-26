@@ -449,7 +449,18 @@ export async function runLobby({ sb, session, chrBase = './assets/chr' }) {
         // (6.11) giriş önce kalıcı olmayan geçici istemciyle: hesap GM ise oturum yalnız bu sekmeye yazılır (aynı tarayıcıda birden çok GM hesabı),
         //   değilse eskisi gibi ortak oturuma (site + diğer sekmeler)
         const gecici = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'ko-gecici-giris' } });
-        const { data: gd, error } = await gecici.auth.signInWithPassword({ email, password: pw.value });
+        let { data: gd, error } = await gecici.auth.signInWithPassword({ email, password: pw.value });
+        // Hesap henüz yoksa siteye göndermeden doğrudan oyun giriş ekranından otomatik kayıt + giriş yap
+        if (error && /Invalid login credentials/i.test(error.message || '') && pw.value.length >= 6) {
+          const accName = giris.includes('@') ? giris.split('@')[0] : giris;
+          const { data: musait } = await sb.rpc('account_available', { p_account: accName });
+          if (musait) {
+            const reg = await gecici.auth.signUp({ email, password: pw.value, options: { data: { account: accName } } });
+            if (!reg.error && reg.data?.session) { gd = reg.data; error = null; }
+            else if (!reg.error && !reg.data?.session) { wait.close(); return message({ title: 'Login', text: 'Hesap oluşturuldu. Supabase Authentication → Email → "Confirm email" ayarını kapatıp tekrar deneyin.', ok: () => pw.focus() }); }
+            else if (reg.error) error = reg.error;
+          }
+        }
         if (error) { wait.close(); return message({ title: 'Login', text: trErr(error), ok: () => pw.focus() }); }
         let gmHesap = false;
         try {
