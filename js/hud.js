@@ -170,6 +170,30 @@ function applyKO() {
     hp.text('Text_rest', '');
     // orijinal KO re_hpbar: mananın altında Vitality (progress_VP / Text_VP) — bizde karşılığı yok, gizli
     hp.show('progress_VP', false); hp.text('Text_VP', '');
+    // HP/MP çubuğunun yanında hızlı erişim düğmeleri: PUS, H, I, K, O
+    {
+      const bar = document.createElement('div');
+      bar.className = 'ko-hp-kisayol';
+      const tus = (code, key) => {
+        document.activeElement?.blur?.();
+        const o = { code, key, bubbles: true, cancelable: true };
+        window.dispatchEvent(new KeyboardEvent('keydown', o));
+        window.dispatchEvent(new KeyboardEvent('keyup', o));
+      };
+      bar.innerHTML = [['pus', 'PUS', 'Power-Up Store'], ['h', 'H', 'H Menüsü'], ['i', 'I', 'Inventory (I)'], ['k', 'K', 'Skill (K)'], ['o', 'O', 'Option (O)']]
+        .map(([k, t, tt]) => `<button type="button" data-k="${k}" title="${tt}">${t}</button>`).join('');
+      bar.addEventListener('pointerdown', (e) => e.stopPropagation());
+      bar.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const k = e.target.closest('[data-k]')?.dataset.k;
+        if (k === 'pus') hud.onPus?.();
+        else if (k === 'h') tus('KeyH', 'h');
+        else if (k === 'i') tus('KeyI', 'i');
+        else if (k === 'k') tus('KeyK', 'k');
+        else if (k === 'o') tus('KeyO', 'o');
+      });
+      hp.el.append(bar);
+    }
     // hedef (üst orta)                                                          re_target_framebar
     const tg = add('target', hasLayout('re_target_framebar_orj') ? 're_target_framebar_orj' : 're_target_framebar', 'ko-target');
     if (tg.get('frame_0')) {
@@ -648,9 +672,9 @@ function sohbetRe(add) {
   ch.get('btn_filter') && (ch.get('btn_filter').title = 'Sohbet filtresi');
   // kilit: pencere ölçeği/konumu sabitlenir
   pencereKilit(ch, 'sohbet');   // alt köşedeki kilit: kilitliyken pencere yerinde sabit, açıkken sürüklenir
-  // oyuncu listesi: 7 satır (üstten base_num6 … base_num0), sayfalı
+  // oyuncu listesi: üstten alta (top koordinatına göre sıralı → kendi adın ve ilk oyuncular en üstte başlar)
   let tur = 'konum', sayfa = 0;
-  const satirlar = [6, 5, 4, 3, 2, 1, 0].map((n) => ch.get('base_num' + n));
+  const satirlar = [0, 1, 2, 3, 4, 5, 6].map((n) => ch.get('base_num' + n)).sort((a, b) => (parseFloat(a?.style.top) || 0) - (parseFloat(b?.style.top) || 0));
   const klanIkon = [6, 5, 4, 3, 2, 1, 0].map((n) => ch.get('img_clan' + n));
   klanIkon.forEach((e) => e && (e.hidden = true));
   ch.el.querySelectorAll('[data-id="img_clan"]').forEach((e) => (e.hidden = true));

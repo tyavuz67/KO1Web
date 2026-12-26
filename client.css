@@ -738,16 +738,16 @@ html #hud #mini.ko-mini, html #mini.ko-mini { top: calc(var(--ust-h, 0px) + 52px
 /* Etki çubuğu (buff/debuff): can/mana çerçevesinin altında, soldan sağa */
 #ko-etkiler { position: fixed; z-index: 40; display: flex; flex-direction: row-reverse; align-items: flex-start; gap: 1px; max-width: min(380px, 52vw); pointer-events: auto; }
 #ko-etkiler .ke-liste { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 1px; max-width: 360px; }
-@media (max-width: 960px) { #ko-etkiler .ke, #ko-etkiler .ke-ikon { width: 26px; height: 26px; } #ko-etkiler .ke-tutamak { height: 26px; } }
-@media (max-width: 640px) { #ko-etkiler { max-width: 46vw; } #ko-etkiler .ke, #ko-etkiler .ke-ikon { width: 22px; height: 22px; } #ko-etkiler .ke-tutamak { height: 22px; width: 12px; } }
+@media (max-width: 960px) { #ko-etkiler .ke, #ko-etkiler .ke-ikon { width: 19px; height: 19px; } #ko-etkiler .ke-tutamak { height: 19px; width: 12px; } }
+@media (max-width: 640px) { #ko-etkiler { max-width: 46vw; } #ko-etkiler .ke, #ko-etkiler .ke-ikon { width: 17px; height: 17px; } #ko-etkiler .ke-tutamak { height: 17px; width: 10px; } }
 /* tutma imleci: KO tarzı küçük altın çerçeveli tutamak (noktalı), sürükleyince etki simgeleri taşınır */
 /* (31.10) KO orijinal açık renk tutamak: gümüş sütun + ortada parlak küre (orijinal oyun görüntüsünden) */
-#ko-etkiler .ke-tutamak { width: 15px; height: 32px; flex: none; cursor: move; touch-action: none; box-sizing: border-box; border: 0;
+#ko-etkiler .ke-tutamak { width: 12px; height: 22px; flex: none; cursor: move; touch-action: none; box-sizing: border-box; border: 0;
   background: url(assets/ui/etki-tutamak.png) 0 0 / 100% 100% no-repeat; image-rendering: auto; }
 #ko-etkiler .ke-tutamak:hover, #ko-etkiler.ke-tasiniyor .ke-tutamak { filter: brightness(1.12); }
 #ko-etkiler[hidden] { display: none; }
-#ko-etkiler .ke { position: relative; width: 32px; height: 32px; display: flex; flex-direction: column; align-items: center; }
-#ko-etkiler .ke-ikon { width: 32px; height: 32px; display: block; border: 1px solid #000; box-shadow: none; box-sizing: border-box; background-color: #000; background-size: cover; }
+#ko-etkiler .ke { position: relative; width: 22px; height: 22px; display: flex; flex-direction: column; align-items: center; }
+#ko-etkiler .ke-ikon { width: 22px; height: 22px; display: block; border: 1px solid #000; box-shadow: none; box-sizing: border-box; background-color: #000; background-size: cover; }
 #ko-etkiler .ke-debuff .ke-ikon { border-color: #d0402a; }
 #ko-etkiler .ke-sure { display: none; font: bold 10px Arial, sans-serif; color: #fff; text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; line-height: 10px; margin-top: 1px; }
 #ko-etkiler .ke-son .ke-ikon { animation: ke-yanip .45s ease-in-out infinite alternate; }
@@ -2101,7 +2101,9 @@ body.ks-kilitli [data-id="btn_lock"]:active > .st0 { display: block !important; 
 .cg-drop-not { margin-top: 6px; color: #b9a882; font-size: 10.5px; text-align: center; }
 #bilgi-mesajlar .bilgi-noah-mavi, .bilgi-noah-mavi { color: #4fb2ff !important; font-weight: bold; }
 /* bağlantı göstergesi (işlem bilgileri kutusunun üstü) */
-#baglanti-gosterge { position: fixed; z-index: 70; display: flex; align-items: center; gap: 5px; padding: 2px 7px 2px 4px; background: rgba(0, 0, 0, .55); border: 1px solid rgba(201, 162, 74, .35); border-radius: 3px; pointer-events: auto; user-select: none; font: bold 11px Tahoma, Arial, sans-serif; text-shadow: 1px 1px 0 #000; }
+#baglanti-gosterge { position: fixed; z-index: 70; display: flex; align-items: center; gap: 5px; padding: 2px 7px 2px 4px; background: rgba(0, 0, 0, .55); border: 1px solid rgba(201, 162, 74, .35); border-radius: 3px; pointer-events: none; user-select: none; font: bold 11px Tahoma, Arial, sans-serif; text-shadow: 1px 1px 0 #000; }
+@media (max-width: 960px) { #baglanti-gosterge { font-size: 10px; padding: 1px 6px 1px 4px; } #baglanti-gosterge svg { width: 15px; height: 15px; } }
+@media (max-width: 640px) { #baglanti-gosterge { font-size: 9px; gap: 3px; padding: 1px 5px 1px 3px; } #baglanti-gosterge svg { width: 13px; height: 13px; } }
 #baglanti-gosterge svg { overflow: visible; }
 #baglanti-gosterge svg path { fill: none; stroke: var(--bg-renk, #35e06a); stroke-width: 2.4; stroke-linecap: round; transition: opacity .3s, stroke .3s; }
 #baglanti-gosterge svg .bg-n { fill: var(--bg-renk, #35e06a); }
@@ -6054,4 +6056,12 @@ html.ko-tablet .ko-skill {
   background: linear-gradient(180deg, rgba(36, 28, 18, 0.92), rgba(18, 14, 10, 0.95)) !important;
   border-color: #705528 !important;
 }
+
+
+/* HP/MP bar yanı hızlı menü düğmeleri: PUS, H, I, K, O */
+.ko-hp-kisayol { position: absolute; left: calc(100% + 6px); top: 6px; display: flex; gap: 3px; pointer-events: auto; z-index: 35; }
+.ko-hp-kisayol button { all: unset; box-sizing: border-box; min-width: 24px; height: 24px; padding: 0 6px; display: grid; place-items: center; background: linear-gradient(180deg, rgba(46,35,20,.94), rgba(18,13,8,.96)); border: 1.5px solid #b8913f; border-radius: 4px; color: #f6e7bd; font: 700 11px/1 Arial, sans-serif; text-shadow: 1px 1px 0 #000; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.55); -webkit-tap-highlight-color: transparent; }
+.ko-hp-kisayol button:hover { border-color: #ffe28a; color: #fff; filter: brightness(1.15); }
+.ko-hp-kisayol button:active { transform: scale(.92); }
+.ko-hp-kisayol button[data-k='pus'] { background: linear-gradient(180deg, #8e1e14, #4a0d08); border-color: #e6c675; color: #ffe7a0; }
 

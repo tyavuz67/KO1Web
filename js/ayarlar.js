@@ -8,8 +8,8 @@ export const DEFAULTS = {
   quality: 'yuksek',  // görüntü kalitesi
   mode: 'klasik',     // görünüm modu (varsayılan Klasik KO: oyunun kendi canlı renkleri)
   bright: 100, blur: 0, sharp: 0, clarity: 0, r: 100, g: 100, b: 100,   // r/g/b: renk kanalı kazancı %
-  muzik: 60, muzikAcik: true,   // KO bölge müziği (muzik.js)
-  efektSes: 80, efektSesAcik: true,   // KO ses efektleri (ses.js: vuruş, yetenek, iksir, ayak sesi)
+  muzik: 60, muzikAcik: false,   // KO bölge müziği (muzik.js) — varsayılan kapalı, Option → Ses'ten açılır
+  efektSes: 80, efektSesAcik: false,   // KO ses efektleri (ses.js) — varsayılan kapalı, Option → Ses'ten açılır
   // DirectX (KO Option: DX-9 / DX-11). DX-11: HDR ton eşleme, ışık parlaması, atmosferik pus, yumuşak gölge
   dx: 'dx9', dxTone: true, dxBloom: 45, dxHaze: 40,   // (7.11) herkes DX-9 ile başlar (sunucu standardı ayar_standart da dx9, bulanıklık 0)
   golge: true, golgeGuc: 45, aniso: 8, mesafe: 'yakin',   // görüş mesafesi: ayardan kaldırıldı, her zaman yakın
