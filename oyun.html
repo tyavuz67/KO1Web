@@ -3,26 +3,20 @@
 
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>KO Web</title>
   <link rel="icon"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2l4 10h10l-8 6 3 11-9-7-9 7 3-11-8-6h10z' fill='%23e8b84a'/%3E%3C/svg%3E">
-  <link rel="preconnect" href="https://lrefrzduvuwxzsboqrrg.supabase.co" crossorigin>
-  <link rel="dns-prefetch" href="https://lrefrzduvuwxzsboqrrg.supabase.co">
+  <link rel="preconnect" href="https://vnlevnlsyyqkofnplzdm.supabase.co" crossorigin>
+  <link rel="dns-prefetch" href="https://vnlevnlsyyqkofnplzdm.supabase.co">
   <link rel="stylesheet" href="client.css?v=mw83hhfw">
-  <style>
-    html.ko-tablet #kohud .ko-hotkey,
-    html.ko-tablet #kohud .ko-hotkey-ek {
-      visibility: hidden !important;
-      opacity: 0 !important;
-      pointer-events: none !important;
-    }
-  </style>
   <script>
-    // KO: yükleme ekranında F5 yapılınca oyunda kal (siteye geri atma)
+    // KO: oyun yükleme ekranındayken F5 → girişe dön (yükleme bitince main.js işareti siler; kodun yaptığı bölge geçişleri "reload" değildir)
     (function () {
       try {
-        var q = new URLSearchParams(location.search);
+        var q = new URLSearchParams(location.search), nav = performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
+        var f5 = nav ? nav.type === 'reload' : !!(performance.navigation && performance.navigation.type === 1);
+        if (q.get('karakter') && f5 && sessionStorage.getItem('ko-yukleniyor') === '1') { sessionStorage.removeItem('ko-yukleniyor'); window.__koF5 = true; location.replace('index.html'); return; }
         if (q.get('karakter')) sessionStorage.setItem('ko-yukleniyor', '1');
       } catch (e) { }
     })();
@@ -43,8 +37,6 @@
   </script>
   <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () { });   // oyun dosyaları önbellekten (launcher)</script>
   <script src="vendor/supabase.js"></script>
-<script src="js/bot-ai.js"></script>
-<script src="js/solo-sb.js"></script>
   <script>
     // Beklenmeyen hataları ekranda göster (sessizce takılı kalmasın)
     (function () {
