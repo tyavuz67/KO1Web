@@ -1,19 +1,14 @@
-// MineGuard (istemci tarafı): hile / düzen bozan eylem gözcüsü. Kararı sunucu verir (mg_bildir → mg_olay, gerekirse ceza puanı).
-//  • Otomasyon: navigator.webdriver (Selenium / Puppeteer / Playwright), başsız tarayıcı imzası
-//  • Enjeksiyon: tarayıcıya ait olmayan yazılımla eylem girişimi — sayfaya sonradan sokulan betiklerin ürettiği güvenilmez
-//    (isTrusted = false) tuş / fare olayları
-//  • Makro: aynı tuşa ya da aynı ekran noktasına insan olmayacak kadar düzenli aralıklarla basılması (değişim katsayısı çok düşük)
-//  • Hız: sürekli saniyede 25+ eylem
-//  • Küfür / hakaret: sohbet iletisi gönderilmeden süzülür (yıldızlanır), sunucuya bildirilir (sunucu listeyle yeniden denetler)
-// Ayrıca MineGuard / GM ceza puanı bildirimi ekranın ortasında kırmızı uyarı olarak gösterilir.
+// KoGuard (istemci tarafı): hile / düzen bozan eylem gözcüsü. (Şimdilik devre dışı — ban/ceza bildirimi gönderilmez.)
+const KOGUARD_AKTIF = false;
 export function initMineGuard({ sb, character, hud, addLine }) {
-  const son = new Map();   // tür → son bildirim zamanı (istemci kısıtı; sunucu da birleştirir)
+  const son = new Map();   // tür → son bildirim zamanı
   const bildir = (tur, detay = {}) => {
+    if (!KOGUARD_AKTIF) return;
     const n = Date.now(); if (n - (son.get(tur) || 0) < 3 * 60 * 1000) return; son.set(tur, n);
     Promise.resolve(sb.rpc('mg_bildir', { p_char: character.id, p_tur: tur, p_detay: detay })).catch(() => {});
   };
-  let ayar = { aktif: true, kufur: [] };
-  Promise.resolve(sb.rpc('mg_istemci')).then(({ data }) => { if (data) ayar = data; }, () => {});
+  let ayar = { aktif: false, kufur: [] };
+  if (KOGUARD_AKTIF) Promise.resolve(sb.rpc('mg_istemci')).then(({ data }) => { if (data) ayar = data; }, () => {});
 
   // ---- otomasyon
   setTimeout(() => {
@@ -73,13 +68,14 @@ export function initMineGuard({ sb, character, hud, addLine }) {
 
   /** ceza puanı bildirimi: ekranın ortasında kırmızı uyarı (bölge giriş yazısı gibi) + sohbet satırı */
   function uyari(v = {}) {
+    if (!KOGUARD_AKTIF) return;
     const el = document.createElement('div'); el.className = 'maden-orta-yazi mg-uyari';
     const baslik = v.kaynak === 'mineguard' ? 'Suspicious activity detected!' : 'GM warning!';
     el.innerHTML = `<b>${baslik}</b><span>${Number(v.puan) || 0} penalty points have been added to your account.</span>${v.neden ? `<i>${String(v.neden).replace(/[&<>"]/g, '')}</i>` : ''}`;
     document.body.append(el); void el.offsetWidth; el.classList.add('gor');
     setTimeout(() => el.classList.remove('gor'), 6500); setTimeout(() => el.remove(), 8000);
-    addLine?.(null, `[MineGuard] ${baslik} ${v.puan} penalty points have been added to your account${v.neden ? ` (${v.neden})` : ''}. Total: ${v.toplam}`, 0, 'mg-satir');
-    hud?.notice?.(`MineGuard: +${v.puan} penalty points (total ${v.toplam})`, 'hata');
+    addLine?.(null, `[KoGuard] ${baslik} ${v.puan} penalty points have been added to your account${v.neden ? ` (${v.neden})` : ''}. Total: ${v.toplam}`, 0, 'mg-satir');
+    hud?.notice?.(`KoGuard: +${v.puan} penalty points (total ${v.toplam})`, 'hata');
   }
   return { uyari, bildir };
 }

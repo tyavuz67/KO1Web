@@ -33,6 +33,7 @@ export async function pusAc(c) {
     const { data, error } = await c.sb.rpc('pus_liste');
     if (error || !data) { c.hud.notice?.(error?.message || 'Could not load the store list.', 'hata'); return; }
     veri = data;
+    for (const x of veri.esyalar || []) x.fiyat = 0;
     const nums = [...new Set((veri.esyalar || []).map((x) => x.num))];
     for (let i = 0; i < nums.length; i += 150) {
       const { data: rows } = await c.sb.from('items').select('*').in('num', nums.slice(i, i + 150));
@@ -117,7 +118,7 @@ function olcekle() {
   Object.assign(win.style, { transformOrigin: '0 0', transform: k < 1 ? `scale(${k})` : '', left: Math.round((W - CW * k) / 2) + 'px', top: Math.round((H - CH * k) / 2) + 'px' });
 }
 function kcYaz() {
-  win.querySelector('.pus-kc').textContent = fmt(ctx?.character?.cash);
+  win.querySelector('.pus-kc').textContent = fmt(999999);
   win.querySelector('.pus-bc').textContent = fmt(ctx?.character?.bonus_cash);
 }
 function sepetRozet() {
@@ -131,7 +132,7 @@ function sekmeCiz() {
   win.querySelector('.pus-sekmeler').innerHTML = sekmeler.map((k) => `<button class="pus-sekme" data-s="${k.id}">${esc(k.ad)}</button>`).join('');
 }
 function ciz() {
-  win?.classList.toggle('pus-beta', !!veri?.beta);   // beta kipi rozeti
+  win?.classList.remove('pus-beta');
   { const b = win?.querySelector('[data-g="beta"]'); if (b) b.textContent = veri?.beta ? 'Beta Modu: Açık' : 'Beta Modu'; }
   kcYaz(); sekmeCiz(); sepetRozet();
   win.querySelectorAll('.pus-sekme').forEach((b) => b.classList.toggle('secili', !arama && Number(b.dataset.s) === sekme));
@@ -166,7 +167,7 @@ function sepetAc() {
   const ciz2 = () => {
     sepet = sepet.filter((s) => (veri.esyalar || []).some((y) => y.id === s.id));
     const satirlar = sepet.map((s) => ({ s, x: (veri.esyalar || []).find((y) => y.id === s.id) }));
-    const toplam = satirlar.reduce((a, { s, x }) => a + x.fiyat * s.adet, 0), kc = Number(ctx.character.cash || 0);
+    const toplam = satirlar.reduce((a, { s, x }) => a + x.fiyat * s.adet, 0), kc = 999999;
     o.innerHTML = `<div class="pus-onay-kutu pus-sepet-kutu"><div class="pus-onay-baslik"><span>Alışveriş Sepeti</span></div>
       ${satirlar.length ? `<div class="pus-sepet-bas"><span></span><span>Eşya</span><span>Birim</span><span>Miktar</span><span>Tutar</span><span></span></div>
       <div class="pus-sepet-liste">${satirlar.map(({ s, x }) => { const it = IT.get(Number(x.num)); return `<div class="pus-sepet-satir" data-id="${s.id}">

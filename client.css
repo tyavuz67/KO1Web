@@ -201,7 +201,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e0d0c; col
 #hud.ko-orijinal #sohbet-mesajlar { position: absolute; inset: 0; max-height: none; background: none; border-radius: 0; padding: 0 2px; font: 12px/1.3 Arial, sans-serif; color: #f4efe0; text-shadow: 1px 1px 0 #000; pointer-events: auto; }
 #hud.ko-orijinal #sohbet-mesajlar:empty { display: block; }
 #hud.ko-orijinal #sohbet-giris { position: absolute; inset: 0; width: 100%; background: transparent; border: 0; border-radius: 0; padding: 0 4px; font: 12px Arial, sans-serif; color: #fff; outline: none; pointer-events: auto; }
-#hud.ko-orijinal #ust { top: auto; bottom: calc(38px + 148px * var(--ui)); left: auto; right: 6px; transform: none; }
+#hud.ko-orijinal #ust { top: max(6px, env(safe-area-inset-top)); bottom: auto; left: 50%; right: auto; transform: translateX(-50%); pointer-events: none; z-index: 15; }
+@media (max-width: 960px) { #hud.ko-orijinal #ust { top: max(4px, env(safe-area-inset-top)); font-size: 10px; gap: 4px; } #hud.ko-orijinal #ust span { padding: 2px 6px; } }
+@media (max-width: 640px) { #hud.ko-orijinal #ust { top: max(2px, env(safe-area-inset-top)); font-size: 9px; } }
 #hud.ko-orijinal #bildirim { top: 18%; }
 @media (max-width: 1120px) { .ko-hotkey { left: auto !important; right: 0; bottom: 36px; } }
 @media (max-width: 900px) { #kohud { zoom: .8; } }
@@ -734,8 +736,10 @@ html #hud #mini.ko-mini, html #mini.ko-mini { top: calc(var(--ust-h, 0px) + 52px
 .ko-tic-ipucu { position: fixed; z-index: 6000; max-width: 305px; pointer-events: none; }
 
 /* Etki çubuğu (buff/debuff): can/mana çerçevesinin altında, soldan sağa */
-#ko-etkiler { position: fixed; z-index: 40; display: flex; align-items: flex-start; gap: 1px; max-width: 380px; pointer-events: auto; }
-#ko-etkiler .ke-liste { display: flex; flex-wrap: wrap; gap: 1px; max-width: 360px; }
+#ko-etkiler { position: fixed; z-index: 40; display: flex; flex-direction: row-reverse; align-items: flex-start; gap: 1px; max-width: min(380px, 52vw); pointer-events: auto; }
+#ko-etkiler .ke-liste { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 1px; max-width: 360px; }
+@media (max-width: 960px) { #ko-etkiler .ke, #ko-etkiler .ke-ikon { width: 26px; height: 26px; } #ko-etkiler .ke-tutamak { height: 26px; } }
+@media (max-width: 640px) { #ko-etkiler { max-width: 46vw; } #ko-etkiler .ke, #ko-etkiler .ke-ikon { width: 22px; height: 22px; } #ko-etkiler .ke-tutamak { height: 22px; width: 12px; } }
 /* tutma imleci: KO tarzı küçük altın çerçeveli tutamak (noktalı), sürükleyince etki simgeleri taşınır */
 /* (31.10) KO orijinal açık renk tutamak: gümüş sütun + ortada parlak küre (orijinal oyun görüntüsünden) */
 #ko-etkiler .ke-tutamak { width: 15px; height: 32px; flex: none; cursor: move; touch-action: none; box-sizing: border-box; border: 0;

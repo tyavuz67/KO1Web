@@ -68,10 +68,28 @@ export function initEtkiler({ sb, character, hud, state }) {
       el.classList.toggle('ke-son', !e.kalici && kalan <= 10);
     }
     if (ipucuK) ipucuYaz();
-    // konum: can/mana/EXP çerçevesinin altı, sol köşeden
-    const hp = document.querySelector('.ko-hp');
-    if (konum) { kutu.style.left = Math.min(konum.x, innerWidth - 40) + 'px'; kutu.style.top = Math.min(konum.y, innerHeight - 40) + 'px'; }
-    else if (hp && !hp.hidden) { const r = hp.getBoundingClientRect(); kutu.style.left = Math.round(r.left + 6) + 'px'; kutu.style.top = Math.round(r.bottom + 4) + 'px'; }
+    // konum: sağda Genie'nin (veya üst sağ şeridin) hemen solunda, PC / mobil / tablet ekranına göre uyarlanır
+    if (konum) {
+      kutu.style.right = '';
+      kutu.style.left = Math.min(konum.x, innerWidth - 40) + 'px';
+      kutu.style.top = Math.min(konum.y, innerHeight - 40) + 'px';
+    } else {
+      const gn = document.querySelector('.ko-genie-sub');
+      const gnVis = gn && !gn.hidden && getComputedStyle(gn).display !== 'none';
+      const ust = document.getElementById('ust-dugmeler');
+      const arac = document.getElementById('ko-tablet-arac');
+      const ref = gnVis ? gn : (arac && arac.style.display !== 'none' ? arac : ust);
+      const rr = ref?.getBoundingClientRect?.();
+      kutu.style.left = '';
+      if (rr && rr.width > 0) {
+        const sagBosluk = Math.max(8, Math.round(innerWidth - rr.left + 8));
+        kutu.style.right = Math.min(sagBosluk, Math.max(8, innerWidth - 90)) + 'px';
+        kutu.style.top = Math.max(4, Math.round(rr.top)) + 'px';
+      } else {
+        kutu.style.right = '12px';
+        kutu.style.top = '54px';
+      }
+    }
     kutu.hidden = !liste.length;
   }
   setInterval(ciz, 250);
