@@ -15,7 +15,7 @@ h2, h3, p { margin: 0; }
 #giris-hucre { position: relative; width: 264px; height: 281px; background: url(k2d/giris.webp) no-repeat -1px 0; }
 .logo-link { position: absolute; left: 12px; top: 13px; width: 241px; height: 90px; display: flex; align-items: center; justify-content: center; }
 .logo-link { overflow: hidden; }
-/* MineKO logosu: hafif süzülme, sıcak parlama nabzı, harflerin üstünden geçen ışık, taşta kırmızı ışıltı, yükselen közler */
+/* KnightKo logosu: hafif süzülme, sıcak parlama nabzı, harflerin üstünden geçen ışık, taşta kırmızı ışıltı, yükselen közler */
 .logo-kap { position: relative; display: block; width: 216px; margin-top: 2px; animation: logo-suz 6s ease-in-out infinite; }
 .logo-kap img { display: block; width: 216px; height: auto; animation: logo-nabiz 4s ease-in-out infinite; transition: transform .3s; }
 .logo-parilti { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen;
@@ -229,7 +229,7 @@ input.oy-uz { width: 100%; min-width: 150px; height: 20px; padding: 0 3px; backg
 .gm-tehlike-d { background: linear-gradient(180deg, #e05a3a, #a02a10) !important; color: #fff !important; }
 #orta a.dugme { display: inline-block; line-height: 28px; text-decoration: none; color: #1c1204; }
 
-/* ───── üst banner: animasyonlu MineKO sahnesi (sahne nefes alır, bulutlar kayar, silah ışıkları ve kıvılcımlar) */
+/* ───── üst banner: animasyonlu KnightKo sahnesi (sahne nefes alır, bulutlar kayar, silah ışıkları ve kıvılcımlar) */
 #baslik .bn { position: relative; display: block; width: 726px; max-width: 100%; aspect-ratio: 726 / 232; overflow: hidden; isolation: isolate; background: #101a28; }
 .bn-sahne { position: absolute; inset: -3%; background: url(k2d/banner/sahne.webp) center 46% / cover no-repeat; animation: bn-nefes 22s ease-in-out infinite alternate; will-change: transform; }
 .bn-bulut { position: absolute; left: -35%; width: 170%; background-size: 50% 100%; background-repeat: repeat-x; pointer-events: none; mix-blend-mode: screen; filter: blur(1.5px); animation: bn-bulut linear infinite; will-change: transform; }
