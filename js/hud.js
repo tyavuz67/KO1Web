@@ -186,7 +186,7 @@ function applyKO() {
       bar.addEventListener('click', (e) => {
         e.stopPropagation();
         const k = e.target.closest('[data-k]')?.dataset.k;
-        if (k === 'pus') hud.onPus?.();
+        if (k === 'pus') hud.onMagaza?.();
         else if (k === 'h') tus('KeyH', 'h');
         else if (k === 'i') tus('KeyI', 'i');
         else if (k === 'k') tus('KeyK', 'k');

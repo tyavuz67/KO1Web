@@ -1422,7 +1422,7 @@ export async function startCombat(ctx) {
     if (s.tip1 === 2 && performance.now() < (state.yetenekKlipBit || 0)) return false;
     // KO: başka sınıfın yeteneği (kimliğin ilk 3 hanesi = ulus·100 + sınıf) kullanılamaz — animasyon / efekt hiç oynamaz
     { const k = Math.floor(Number(s.id) / 1000), c = k % 100, grp = (x) => ([1, 5, 6].includes(x) ? 1 : [2, 7, 8].includes(x) ? 2 : [3, 9, 10].includes(x) ? 3 : [4, 11, 12].includes(x) ? 4 : [13, 14, 15].includes(x) ? 13 : 0);
-      if (k >= 100 && k < 300 && grp(c) && grp(c) !== grp(Number(me.class) || 0)) { hud.notice('This skill does not belong to your class.', 'hata'); return false; } }
+      if (k >= 100 && k < 300 && grp(c) && grp(c) !== grp((Number(me.class) || 0) % 100)) { hud.notice('This skill does not belong to your class.', 'hata'); return false; } }
     // KO: Stealth / Hide durarak basılır — hareket hâlinde basılırsa karakter durur ve yetenek döküm animasyonuyla çıkar;
     // döküm sürerken tekrar basılırsa işlem iptal olur (görünmezlik başlamaz)
     const gizlenme = s.tip1 === 9 && [645, 700].includes(Number(s.id) % 1000);
