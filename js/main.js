@@ -18,16 +18,16 @@ import { sesDinleyici, sesAdim, sesCal, sesFxVar } from './ses.js';
 import { createGolgeler } from './golge.js';
 import { boyutUygula, donusumGorsel, initDonusum, DONUSUM_ESYA, donusumGorunur, donusumFxAyarla, donusumGiydir } from './donusum.js';
 // (2.11) sohbet sıralama sembolü atlası oyun açılırken önceden iner (ilk sohbet satırında sembol geç belirmesin)
-{ const im = new Image(); im.src = './assets/ui/rutbe-orj.webp'; im.decode?.().catch(() => {}); window.__koRutbeAtlas = im; }
+{ const im = new Image(); im.src = './assets/ui/rutbe-orj.webp'; im.decode?.().catch(() => { }); window.__koRutbeAtlas = im; }
 donusumFxAyarla(() => state.fx);
 
 const params = new URLSearchParams(location.search);
 // Netlify/Supabase sürümünde oyun.html → boot.js oturumu ve karakteri hazırlar
 const BOOT = window.KO_BOOT ? await window.KO_BOOT : null;
-if (BOOT?.sb) import('./mob-drop.js').then((m) => m.mobDropKur(BOOT.sb)).catch(() => {});
+if (BOOT?.sb) import('./mob-drop.js').then((m) => m.mobDropKur(BOOT.sb)).catch(() => { });
 if (BOOT?.sb) Promise.resolve(BOOT.sb.from('items').select('num').eq('category', 'beta')).then(({ data }) => (data || []).map((r) => r.num), () => [])
   .then((l) => import('./esya.js').then((m) => m.betaEsyaAyarla(l)));   // BETA eşyaları (ayrı eşyalar, category 'beta'): ipucunda [BETA EŞYASI]; normal eşyalar etkilenmez
-if (BOOT?.sb) BOOT.sb.from('kostum_bonus').select('*').then(({ data }) => import('./esya.js').then((m) => m.kostumBonusAyarla(data)), () => {});   // kostüm efektleri ipucunda
+if (BOOT?.sb) BOOT.sb.from('kostum_bonus').select('*').then(({ data }) => import('./esya.js').then((m) => m.kostumBonusAyarla(data)), () => { });   // kostüm efektleri ipucunda
 if (BOOT?.character) hud.nation(BOOT.character.nation);
 if (BOOT?.character?.name) import('./esya.js').then((m) => m.kendiAdAyarla(BOOT.character.name));   // <selfname>'s eşyalarda kendi adın
 // kask gizleme (envanter tikleri): normal kask (yuva 1) / kostüm kaskı (yuva 42) görünümden çıkarılır — diğer oyuncular da öyle görür
@@ -44,19 +44,19 @@ const SESSION = BOOT?.sb && BOOT.character ? await (async () => {
   const token = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
   const kick = (msg) => {
     if (window.__koKopuk || window.__koKicked) return;   // bağlantı kopma penceresi zaten açık: ikinci (yanıltıcı) uyarı çıkmaz
-    try { window.__koKicked = true; } catch {}
-    try { state?.net?.halt?.(); state?.baglanti?.dur?.(); } catch {}
+    try { window.__koKicked = true; } catch { }
+    try { state?.net?.halt?.(); state?.baglanti?.dur?.(); } catch { }
     const k = hud?.koKutu?.({ baslik: 'Session', metin: msg, buton: 'OK', onButon: () => { location.href = 'index.html'; } });
     if (k) return;
     const d = document.createElement('div'); d.id = 'oturum-uyari';
     d.innerHTML = `<div class="ko-panel"><div class="ou-baslik">Session</div><p>${msg}</p><button class="ko-btn">OK</button></div>`;
     document.body.append(d); d.querySelector('button').onclick = () => { location.href = 'index.html'; };
-    try { state?.net?.halt?.(); } catch {}
+    try { state?.net?.halt?.(); } catch { }
   };
-  let kanal = 1; try { kanal = Math.max(1, Number(sessionStorage.getItem('ko-kanal') || localStorage.getItem('ko-kanal')) || 1); } catch {}
+  let kanal = 1; try { kanal = Math.max(1, Number(sessionStorage.getItem('ko-kanal') || localStorage.getItem('ko-kanal')) || 1); } catch { }
   if (['freezone_a', 'freezone_b', 'freezone_c'].includes(BOOT.character.zone)) kanal = 1;   // Ardream / RL / RLB tek kanal
   const { error } = await BOOT.sb.rpc('session_claim', { p_char: BOOT.character.id, p_token: token, p_kanal: kanal, p_zorla: true });   // yeni giriş eski oturumu atar
-  if (error) { kick(error.message); await new Promise(() => {}); }   // oyun yüklenmez
+  if (error) { kick(error.message); await new Promise(() => { }); }   // oyun yüklenmez
   const uid = (await BOOT.sb.auth.getUser()).data?.user?.id;
   // oturum yoklaması: 5 sn'de bir; GM /dc ya da başka yerden giriş → sunucu nedeni döner, oyun kapanır
   let pingBitti = false;
@@ -80,15 +80,15 @@ const SESSION = BOOT?.sb && BOOT.character ? await (async () => {
   });
   // sekme/pencere kapanınca oturum hemen silinir: sayfa kapanırken de tamamlanan (keepalive) istek → diğer oyuncularda ve sunucu listesinde oyuncu kalmaz
   let erisim = null;
-  BOOT.sb.auth.getSession().then(({ data }) => { erisim = data?.session?.access_token || null; }).catch(() => {});
+  BOOT.sb.auth.getSession().then(({ data }) => { erisim = data?.session?.access_token || null; }).catch(() => { });
   BOOT.sb.auth.onAuthStateChange((_ev, sess) => { if (sess?.access_token) erisim = sess.access_token; });
   let birakildi = false;
   const birak = () => {
     if (birakildi) return; birakildi = true;
-    try { state?.net?.ayril?.(); } catch {}
+    try { state?.net?.ayril?.(); } catch { }
     const url = BOOT.sb.supabaseUrl || BOOT.sb.restUrl?.replace(/\/rest\/v1$/, ''), key = BOOT.sb.supabaseKey;
     if (url && key && erisim) {
-      try { fetch(`${url}/rest/v1/rpc/session_release`, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', apikey: key, Authorization: 'Bearer ' + erisim }, body: JSON.stringify({ p_token: token }) }); return; } catch {}
+      try { fetch(`${url}/rest/v1/rpc/session_release`, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', apikey: key, Authorization: 'Bearer ' + erisim }, body: JSON.stringify({ p_token: token }) }); return; } catch { }
     }
     BOOT.sb.rpc('session_release', { p_token: token });
   };
@@ -98,7 +98,7 @@ const SESSION = BOOT?.sb && BOOT.character ? await (async () => {
 })() : null;
 // GM listesi (isim üstünde <GM> etiketi için; sunucu tablosu — istemci bildirimine güvenilmez)
 const GMS = new Set();
-if (BOOT?.sb) { try { const { data } = await BOOT.sb.from('gms').select('char_id'); data?.forEach((r) => GMS.add(Number(r.char_id))); } catch {} }
+if (BOOT?.sb) { try { const { data } = await BOOT.sb.from('gms').select('char_id'); data?.forEach((r) => GMS.add(Number(r.char_id))); } catch { } }
 const ZONE = (BOOT?.character?.zone || params.get('bolge') || 'moradon').replace(/[^a-z0-9_]/gi, '');
 // KO klan görev arenaları (deadsoft Zones.tbl 54 / 93 / 94): her klana ayrı örnek "klanq_<boss>_<klan>"; harita dosyası ortak
 const KLAN_ARENA = { caitharos: ['clanfight_b', 'Caitharos Arena'], isiloon: ['dungeon_b2th', 'Isiloon Arena'], felankor: ['dragon_a', 'Felankor Arena'] };
@@ -120,7 +120,7 @@ function eslantKapi() {
   BOOT.sb.rpc('eslant_kapi', { p_char: BOOT.character.id, p_x: p.x, p_z: p.z }).then(({ data: d, error }) => {
     if (error || !d?.ok) { hud.notice?.(d?.mesaj || error?.message || 'Teleport failed.', 'hata'); eslantKapiMesgul = false; return; }
     hud.info?.(`Teleporting to ${d.ad}…`, 'beceri');
-    try { state.efekt?.(Number(BOOT.character?.nation) === 2 ? 10047 : 10046, p, { follow: () => p }); } catch {}   // (5.11) KO warp efekti + warp_zone sesi
+    try { state.efekt?.(Number(BOOT.character?.nation) === 2 ? 10047 : 10046, p, { follow: () => p }); } catch { }   // (5.11) KO warp efekti + warp_zone sesi
     state.net?.halt?.(); const u = new URL(location.href); for (const k of ['x', 'z', 'bolge']) u.searchParams.delete(k); u.searchParams.set('karakter', BOOT.character.id);
     setTimeout(() => location.replace(u.toString()), 500);
   }, () => { eslantKapiMesgul = false; });
@@ -149,8 +149,10 @@ if (BOOT?.character) (() => {
     el.innerHTML = `<div class="yy-arka" style="background-image:url(${src})"></div><img class="yy-resim" src="${src}" alt="">
       <div class="yy-alt"><div class="yy-yazi"></div><div class="yy-cubuk"><i class="yy-dolu"></i></div><div class="yy-yuzde">0%</div></div>`;
     // (3.11) arka planda ufak efektler: yükselen kıvılcımlar ve yavaş ışık süzmesi
-    { const k = document.createElement('div'); k.className = 'yy-kivilcim'; for (let i = 0; i < 28; i++) { const p = document.createElement('i'); p.style.cssText = `left:${(Math.random() * 100).toFixed(1)}%;--s:${(0.6 + Math.random() * 1.4).toFixed(2)};--d:${(5 + Math.random() * 7).toFixed(1)}s;--g:${(-Math.random() * 10).toFixed(1)}s;--x:${(Math.random() * 80 - 40).toFixed(0)}px`; k.append(p); } el.querySelector('.yy-resim')?.after(k);
-      const isik = document.createElement('div'); isik.className = 'yy-isik'; k.after(isik); }
+    {
+      const k = document.createElement('div'); k.className = 'yy-kivilcim'; for (let i = 0; i < 28; i++) { const p = document.createElement('i'); p.style.cssText = `left:${(Math.random() * 100).toFixed(1)}%;--s:${(0.6 + Math.random() * 1.4).toFixed(2)};--d:${(5 + Math.random() * 7).toFixed(1)}s;--g:${(-Math.random() * 10).toFixed(1)}s;--x:${(Math.random() * 80 - 40).toFixed(0)}px`; k.append(p); } el.querySelector('.yy-resim')?.after(k);
+      const isik = document.createElement('div'); isik.className = 'yy-isik'; k.after(isik);
+    }
     y.classList.add('ko-yukle'); y.append(el);
     const yazi = el.querySelector('.yy-yazi'), dolu = el.querySelector('.yy-dolu'), yuzde = el.querySelector('.yy-yuzde');
     yazi.textContent = $('yukleniyor-yazi').textContent || 'Loading…';
@@ -173,7 +175,7 @@ if (BOOT?.character) (() => {
 const renderer = new THREE.WebGLRenderer({ canvas: $('sahne'), antialias: (devicePixelRatio || 1) < 1.5, powerPreference: 'default' });
 // (7.11) pil ile çalışırken (şarj olmuyor): en çok 30 FPS ve çizim oranı en çok 1,5
 window.__koPil = false;
-try { navigator.getBattery?.().then((b) => { const f = () => { window.__koPil = !b.charging; }; f(); b.addEventListener('chargingchange', f); }).catch(() => {}); } catch {}
+try { navigator.getBattery?.().then((b) => { const f = () => { window.__koPil = !b.charging; }; f(); b.addEventListener('chargingchange', f); }).catch(() => { }); } catch { }
 if (!renderer.capabilities.isWebGL2) { status('This browser does not support WebGL2.'); throw new Error('WebGL2 yok'); }
 // Ekran kararması: GPU sürücüsü/bellek sıkışınca tarayıcı WebGL bağlamını düşürür (tuval siyah kalır, oyun donar gibi görünür).
 // preventDefault ile geri yüklemeye izin verilir; three.js bağlam dönünce tüm dokuları/modelleri yeniden yükler.
@@ -196,10 +198,10 @@ if (!renderer.capabilities.isWebGL2) { status('This browser does not support Web
 //   kendi resize olayını yayar), uyarlamalı çözünürlük ve kalite ayarı bunu çizimden bağımsız anlarda yapıyordu; kare sınırı
 //   (30 FPS, AFK) varken siyah kare görünür kalıyordu. Artık boyut / oran istekleri biriktirilir, yalnız GERÇEKTEN değiştiyse ve
 //   hemen ardından çizim yapılacak anda (tickIc, render'dan hemen önce) uygulanır.
-const tuval = { pr: null, w: 0, h: 0, uygula: () => {} };
+const tuval = { pr: null, w: 0, h: 0, uygula: () => { } };
 {
   const R = renderer, sp = R.setPixelRatio.bind(R), ss = R.setSize.bind(R), gp = R.getPixelRatio.bind(R);
-  const tavan = (v) => (document.documentElement.classList.contains('ko-tablet') || window.__koPil ? Math.min(v, 1.5) : v);   // tablet: GPU belleği sıkışıp bağlam düşmesin
+  const tavan = (v) => (document.documentElement.classList.contains('ko-tablet') || window.__koPil ? Math.min(v, 1) : Math.min(v, 1.25));   // yüksek FPS ve düşük GPU yükü için çözünürlük tavanı
   R.setPixelRatio = (v) => { tuval.pr = Number(v) || 1; };
   R.getPixelRatio = () => tuval.pr ?? gp();
   // DİKKAT: three'nin setPixelRatio'su içeride this.setSize(eski genişlik, eski yükseklik) çağırır — bu iç çağrı istenen boyutun
@@ -216,7 +218,7 @@ const tuval = { pr: null, w: 0, h: 0, uygula: () => {} };
 }
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
-{ const R = renderer; try { const gl = R.getContext(); let k = null; try { k = localStorage.getItem('ko-canli-renk'); } catch {} if (k !== '0' && !/Edg\//.test(navigator.userAgent) && 'drawingBufferColorSpace' in gl) gl.drawingBufferColorSpace = 'display-p3'; } catch {} }   // (5.11) Chrome'da Edge'deki canlı renkler: çizim tamponu Display-P3 sayılır (sRGB değerleri geniş gamda yorumlanır, Edge'in renk yönetimsiz görüntüsü gibi); kapatmak: localStorage ko-canli-renk = 0
+{ const R = renderer; try { const gl = R.getContext(); let k = null; try { k = localStorage.getItem('ko-canli-renk'); } catch { } if (k !== '0' && !/Edg\//.test(navigator.userAgent) && 'drawingBufferColorSpace' in gl) gl.drawingBufferColorSpace = 'display-p3'; } catch { } }   // (5.11) Chrome'da Edge'deki canlı renkler: çizim tamponu Display-P3 sayılır (sRGB değerleri geniş gamda yorumlanır, Edge'in renk yönetimsiz görüntüsü gibi); kapatmak: localStorage ko-canli-renk = 0
 const scene = new THREE.Scene();
 // KO Option.ini [ViewPort] Distance 512; burada çizim 420 m, sis 30 m'den başlar (KO'daki uzak mavi pus)
 const VIEW_DIST = 150;   // görüş mesafesi (herkes için sabit): küçük nesneler (ağaç, çit, eşya…) bu mesafede kaybolur
@@ -269,7 +271,7 @@ function domLabel(cls) {
   o.userData.el = el; o.userData.dy = 0; labelLayer.append(el); labels.add(o);
   return o;
 }
-function labelScale() {}
+function labelScale() { }
 // eski arayüz uyumu: textSprite(text, {color}) → tek satırlık etiket
 function textSprite(text, { color = '#ffffff', cls = '' } = {}) {
   const o = domLabel(cls); o.userData.el.textContent = text; if (color) o.userData.el.style.color = color;
@@ -398,7 +400,7 @@ function makeAvatar(nation, race, look, gear) {
     g.children.filter((o) => o.isMesh).forEach((o) => (o.visible = false));
     g.add(c.group); g.userData.chr = c;
     donanimIzle(state.gearReady?.then(() => state.donanim?.applyGear(c, race, g.userData.gear)));
-    if (g.userData.pel) pelerinUygula(BOOT.sb, c, race, g.userData.pel).catch(() => {});   // klan pelerini
+    if (g.userData.pel) pelerinUygula(BOOT.sb, c, race, g.userData.pel).catch(() => { });   // klan pelerini
     fitName(g, c.group, g.userData.nameTag);
     const fit = (m) => fitName(g, m, g.userData.nameTag);
     if ((g.userData.bo || 100) !== 100) boyutUygula(c, g.userData.bo, fit);   // GM boyutu
@@ -412,7 +414,7 @@ function makeAvatar(nation, race, look, gear) {
 }
 // (4.11) uzak oyuncuların eşya yüklemeleri: yükleme ekranı bunlar bitene dek (sınırlı süre) kalır → oyuncular eşyalarıyla birlikte görünür
 const DONANIM_BEKLEYEN = new Set();
-function donanimIzle(p) { if (!p?.then) return p; const q = Promise.resolve(p).catch(() => {}).finally(() => DONANIM_BEKLEYEN.delete(q)); DONANIM_BEKLEYEN.add(q); return p; }
+function donanimIzle(p) { if (!p?.then) return p; const q = Promise.resolve(p).catch(() => { }).finally(() => DONANIM_BEKLEYEN.delete(q)); DONANIM_BEKLEYEN.add(q); return p; }
 const remotes = new Map();   // id -> { obj, target:{x,y,z,yaw} }
 const _frus = new THREE.Frustum(), _frusM = new THREE.Matrix4(), _rwp = new THREE.Vector3(), _rsf = new THREE.Sphere(new THREE.Vector3(), 2.2);   // (6.11) uzak oyuncu animasyon LOD
 const golgeler = createGolgeler({ world, player, remotes });   // hafif karakter gölgeleri (Seçenekler → DirectX)
@@ -428,14 +430,14 @@ function gmAura(obj, on) {
 const gmFxAcik = () => { try { return localStorage.getItem('ko-gm-efekt') !== '0'; } catch { return true; } };
 // GM Paneli → "GM efekti": kendi ekranında ve diğer tüm oyuncularda aynı anda açılır/kapanır (presence gmfx)
 // GM periler / GM yardımcısı (GM Paneli → GM yönetimi → GM karakterim): kendi ekranında ve tüm oyuncularda (presence gp / yd)
-window.__gmPeriAyarla = (on) => { try { localStorage.setItem('ko-gm-peri', on ? '1' : '0'); } catch {} window.__gmPeri = !!on && !!state.ghost; state.donanim?.gmPeriler?.(state.avatar, window.__gmPeri); state.net?.izle?.(); };
+window.__gmPeriAyarla = (on) => { try { localStorage.setItem('ko-gm-peri', on ? '1' : '0'); } catch { } window.__gmPeri = !!on && !!state.ghost; state.donanim?.gmPeriler?.(state.avatar, window.__gmPeri); state.net?.izle?.(); };
 window.__gmYdAyarla = (cfg) => { window.__gmYd = cfg && cfg.aktif && state.ghost ? { m: cfg.m, a: cfg.a, r: cfg.r, s: cfg.s } : null; state.yardimci?.ayarla('ben', player, window.__gmYd); state.net?.izle?.(); };
 function gmEkUzak(id, r) {   // uzak GM'in perileri ve yardımcısı
   const gm = GMS.has(Number(id)), chr = r?.obj?.userData?.chr;
   if (chr) state.donanim?.gmPeriler?.(chr, gm && !!r.meta?.gp);
   state.yardimci?.ayarla(String(id), r.obj, gm ? r.meta?.yd || null : null);
 }
-window.__gmAura = (on) => { try { localStorage.setItem('ko-gm-efekt', on ? '1' : '0'); } catch {} gmAura(player, state.ghost && on); state.net?.izle?.(); };
+window.__gmAura = (on) => { try { localStorage.setItem('ko-gm-efekt', on ? '1' : '0'); } catch { } gmAura(player, state.ghost && on); state.net?.izle?.(); };
 
 // uzak oyuncunun Genie efekti (presence "gn"): başının üstünde dönen KO GENIE yazısı
 function genieUzak(obj, on) {
@@ -443,7 +445,7 @@ function genieUzak(obj, on) {
   if (obj.userData.genieFx) { obj.userData.genieFx.stop?.(); obj.userData.genieFx.dispose?.(); obj.userData.genieFx = null; }
   obj.userData.genieIst = !!on;
   if (!on || !state.fx) return;
-  import('./genie.js').then(async (G) => { if (!(await G.genieFxHazir()) || !obj.userData.genieIst || obj.userData.genieFx || !obj.parent) return; obj.userData.genieFx = G.genieFx(state.fx, () => obj.position); }).catch(() => {});
+  import('./genie.js').then(async (G) => { if (!(await G.genieFxHazir()) || !obj.userData.genieIst || obj.userData.genieFx || !obj.parent) return; obj.userData.genieFx = G.genieFx(state.fx, () => obj.position); }).catch(() => { });
 }
 // hedef işareti (tıklanan nokta)
 const marker = new THREE.Mesh(new THREE.RingGeometry(0.4, 0.6, 24), new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: 0.9, depthWrite: false }));
@@ -509,9 +511,11 @@ addEventListener('keydown', (e) => {
 // KO dünya haritası aç / kapat (M; Seçenekler → Find.M → See Map)
 state.haritaAc = (npcId) => {
   {
-    (state.dunyaHarita ||= import('./dunya-harita.js').then(({ initDunyaHarita }) => initDunyaHarita({ sb: BOOT?.sb, state, hud, player,
+    (state.dunyaHarita ||= import('./dunya-harita.js').then(({ initDunyaHarita }) => initDunyaHarita({
+      sb: BOOT?.sb, state, hud, player,
       zoneBase: (z) => `${LOCAL_ZONES.has(z) ? './assets/zones' : REMOTE_ZONES}/${z}`, aktifZone: HARITA,
-      git: (x, z) => { state.target = new THREE.Vector3(x, state.heightAt(x, z), z); marker.position.copy(state.target).add(new THREE.Vector3(0, 0.08, 0)); marker.visible = true; } })))
+      git: (x, z) => { state.target = new THREE.Vector3(x, state.heightAt(x, z), z); marker.position.copy(state.target).add(new THREE.Vector3(0, 0.08, 0)); marker.visible = true; }
+    })))
       .then((h) => (npcId ? (h.acik ? null : h.ac()) : h.toggle())).catch((err) => console.warn('dünya haritası', err));
   }
 };
@@ -588,7 +592,7 @@ canvas.addEventListener('pointerdown', (e) => {
   if (e.pointerType === 'touch') return;
   // fare tekerleği tıklaması: yalnız kamera açısı 180° döner (karakter dönmez) — ~0,4 sn'de kayarak (döngüde state.donus)
   if (e.button === 1) { e.preventDefault(); state.donus = (state.donus || 0) + Math.PI; return; }   // kamera dönüşü: otururken de (kalkma sorusu yok)
-  try { canvas.setPointerCapture(e.pointerId); } catch {}
+  try { canvas.setPointerCapture(e.pointerId); } catch { }
   drag = { x: e.clientX, y: e.clientY, btn: e.button, moved: 0, yurut: false, t: 0 };
   // KO: sol tık anında yürür; basılı tutunca imleci izler. NPC / mob / sandık tıklaması önceliklidir.
   if (e.button === 0) {
@@ -647,14 +651,14 @@ canvas.addEventListener('pointerup', (e) => {
   // KO: sağ tık yeteneği (kısayolda mavi parlayan) — sağ tıklayınca kısayola basmadan kullan; moba tıklandıysa önce hedefle
   if (drag && drag.btn === 2 && drag.moved <= 6 && state.kisayol?.sagTikId?.() != null) {
     const mob = state.combat?.onClick(e);
-    if (mob || !state.npcUi?.context(e)) { state.kisayol.sagTikKullan(); drag = null; try { canvas.releasePointerCapture(e.pointerId); } catch {} return; }
+    if (mob || !state.npcUi?.context(e)) { state.kisayol.sagTikKullan(); drag = null; try { canvas.releasePointerCapture(e.pointerId); } catch { } return; }
     drag = null; return;
   }
   if (drag && drag.btn === 2 && drag.moved <= 6 && !state.npcUi?.context(e) && state.ghost && state.gmWin) {   // NPC menüsü; GM: kuleye sağ tık → kule düzenleme
     const t = state.towers?.pick(e, camera, canvas); if (t) state.gmWin.open('kule', t.t.id);
   }
   drag = null;
-  try { canvas.releasePointerCapture(e.pointerId); } catch {}
+  try { canvas.releasePointerCapture(e.pointerId); } catch { }
 });
 canvas.addEventListener('pointercancel', birak);
 canvas.addEventListener('lostpointercapture', birak);
@@ -826,9 +830,11 @@ function tickIc() {
     state.avatar.setClip(clipName);
     // KO ayak sesi (Player_walk_0): adım başına bir kez
     if (state.moveHold > 0 && !state.ucuyor) { state.adimYol = (state.adimYol || 0) + Math.hypot(p.x - before.x, p.z - before.z); if (state.adimYol > (state.run ? 2.4 : 1.5)) { state.adimYol = 0; sesAdim(p); } } else state.adimYol = 0;
-    { const g = state.avatar.group; if (g) g.position.y = state.pazarUcus ? state.pazarUcus + Math.sin(performance.now() / 650) * 0.12 : 0;   // (4.11) kanatlı pazar: havada süzülme
+    {
+      const g = state.avatar.group; if (g) g.position.y = state.pazarUcus ? state.pazarUcus + Math.sin(performance.now() / 650) * 0.12 : 0;   // (4.11) kanatlı pazar: havada süzülme
       const nc = state.pazarAcik && state.pazarOturuyor && !state.pazarUcus && !state.pazarKanat ? 'sit' : clipName;   // (6.11) yalnız gerçekten oturuyorsa (kanatlı / C ile kalkmış satıcı ayakta yayınlanır)   // (5.11) kanatlı pazar: wing_S / wing_B yayınlanır   // (2.11) pazar kurulu: diğerleri yere oturmuş görür (sit_breath)
-      if (nc !== state.clipNow) { state.clipNow = nc; state.net?.kick?.(); } }   // diğer oyunculara hemen bildir
+      if (nc !== state.clipNow) { state.clipNow = nc; state.net?.kick?.(); }
+    }   // diğer oyunculara hemen bildir
     state.avatar.update(dt, clipName === 'run' || clipName === 'walk' || clipName === 'walk_back' ? KOSU_ANIM : 1);
     etiketBasIzle(state.nameSp, state.avatar);
   }
@@ -902,10 +908,12 @@ function tickIc() {
     if (!r.gz && ((r._alfa != null && r._alfa < 1) || (r.korumaBit && performance.now() < r.korumaBit))) state.gorunmez?.uzakGuncelle(r);   // giriş/doğma koruması: yanıp sönme
     r.obj.visible = !uzak;
     if (r.obj.userData.nameTag) r.obj.userData.nameTag.visible = mesafe <= 45;
-    { const ch = r.obj.userData.chr; if (r.obj.userData.gmFx) r.obj.userData.gmFx.gizli = uzak; if (r.obj.userData.chr?._gmPeri) r.obj.userData.chr._gmPeri.gizli = uzak; if (r.obj.userData.genieFx) r.obj.userData.genieFx.gizli = uzak || !r.obj.visible;   // sonradan oluşan efektler de her karede işaretlenir
+    {
+      const ch = r.obj.userData.chr; if (r.obj.userData.gmFx) r.obj.userData.gmFx.gizli = uzak; if (r.obj.userData.chr?._gmPeri) r.obj.userData.chr._gmPeri.gizli = uzak; if (r.obj.userData.genieFx) r.obj.userData.genieFx.gizli = uzak || !r.obj.visible;   // sonradan oluşan efektler de her karede işaretlenir
       const fxGizli = uzak || (!!ch?._don && !ch?._donGiy);   // canavara dönüşmüş oyuncunun silah/pathos efektleri görünmez (insan dönüşümlerinde görünür)
       for (const g of Object.values(ch?._glow || {})) for (const b of g.b || []) b.gizli = fxGizli;
-      for (const b of ch?._pathos || []) if (b) b.gizli = fxGizli; }
+      for (const b of ch?._pathos || []) if (b) b.gizli = fxGizli;
+    }
     if (uzak) continue;
     const c = r.obj.userData.chr;
     if (c) {
@@ -959,7 +967,7 @@ function invPreview(dt) {
     createCharacter(c.race, { face: c.face ?? 0, hair: c.hair ?? 0, sacRenk: c.sac_renk ?? null }).then((api) => {
       if (!api) return; api.fxOk = false; api.group.scale.z = -1; holder.add(api.group); inv.api = api;
       state.gearReady?.then(() => state.donanim?.applyGear(api, c.race, state.gear || []));
-    }).catch(() => {});
+    }).catch(() => { });
     let dx = null;
     cv.addEventListener('pointerdown', (e) => { e.stopPropagation(); dx = e.clientX; cv.setPointerCapture(e.pointerId); });
     cv.addEventListener('pointermove', (e) => { if (dx != null) { inv.yaw += (e.clientX - dx) * 0.012; dx = e.clientX; } });
@@ -1047,10 +1055,10 @@ $('mini-dot').addEventListener('click', (e) => {
       state.weaponEl = (state.gear.find((g) => g[0] === 6) || [])[2] || 0;
       await state.donanim.applyGear(c, BOOT.character.race, state.gear);
     }).catch((e) => console.warn('ilk donanım', e)) : null;
-    import('./muzik.js').then((M) => M.muzikCal(M.bolgeMuzigi(HARITA))).catch(() => {});   // KO bölge müziği
+    import('./muzik.js').then((M) => M.muzikCal(M.bolgeMuzigi(HARITA))).catch(() => { });   // KO bölge müziği
     // GM'in dünya editöründe oluşturduğu özel harita (ozel_*): zemin dokuları ve gökyüzü şablon haritadan, arazi tohumdan üretilir
     let OZEL = null;
-    if (/^ozel_/.test(HARITA) && BOOT?.sb) { try { ({ data: OZEL } = await BOOT.sb.from('ozel_harita').select('*').eq('id', HARITA).maybeSingle()); } catch {} }
+    if (/^ozel_/.test(HARITA) && BOOT?.sb) { try { ({ data: OZEL } = await BOOT.sb.from('ozel_harita').select('*').eq('id', HARITA).maybeSingle()); } catch { } }
     const zeminBase = OZEL ? `${LOCAL_ZONES.has(OZEL.sablon) ? './assets/zones' : REMOTE_ZONES}/${OZEL.sablon}` : base;
     const z = await loadZone(zeminBase);
     const AR = await import('./arazi.js').catch(() => null);
@@ -1099,7 +1107,7 @@ $('mini-dot').addEventListener('click', (e) => {
         // yağmur / kar (hava.js): gök, sis ve ışık grileşip kararır
         const k = state.havaKapali || 0;
         if (k > 0.01) { const gri = new THREE.Color(0x6f7880); fogColor.lerp(gri, k * 0.55); scene.background?.isColor && scene.background.lerp(gri, k * 0.6); sun.intensity *= 1 - 0.45 * k; if (t0?.uniforms?.uLight) t0.uniforms.uLight.value.multiplyScalar(1 - 0.25 * k); }
-        try { post?.sisRengi?.(fogColor); } catch {}
+        try { post?.sisRengi?.(fogColor); } catch { }
       };
       gunUygula(); setInterval(gunUygula, 1000); state.gunUygula = gunUygula;
       kurOyunSaati(BOOT?.sb); oyunSaatiDegisti(() => { gunUygula(); state.havaMod?.guncelle?.(true); });   // GM saat / hava değişince anında
@@ -1128,11 +1136,13 @@ $('mini-dot').addEventListener('click', (e) => {
         if (c) {
           player.children.forEach((o) => (o.visible = false)); player.add(c.group); state.avatar = c;
           c.sesSilah = () => { const it = state.inv?.items; const w = [6, 8].map((y) => it?.get?.(y)?.it).find((x) => x && Number(x.Damage) > 0); return w ? { num: Number(w.Num), org: Number(w.org) || 0 } : null; };   // KO: silahın vuruş sesi
-          if (state.benimPel) pelerinUygula(BOOT.sb, c, BOOT?.character?.race, state.benimPel).catch(() => {});
+          if (state.benimPel) pelerinUygula(BOOT.sb, c, BOOT?.character?.race, state.benimPel).catch(() => { });
           state.fitKendi = (m) => { if (state.nameSp) fitName(player, m, state.nameSp); };
           if ((Number(BOOT?.character?.boyut) || 100) !== 100) boyutUygula(c, BOOT.character.boyut, state.fitKendi);
-          { const bb = BOOT?.character?.buffs?.['3'], kalan = bb ? Number(bb.until) - Date.now() / 1000 : 0;   // oyuna girişte süren Bezoar / Rice Cake boyutu
-            if (kalan > 1) setTimeout(() => state.boyutEtki?.(Number(bb.esya) === 389035000 ? 490035 : 490034, kalan), 0); }
+          {
+            const bb = BOOT?.character?.buffs?.['3'], kalan = bb ? Number(bb.until) - Date.now() / 1000 : 0;   // oyuna girişte süren Bezoar / Rice Cake boyutu
+            if (kalan > 1) setTimeout(() => state.boyutEtki?.(Number(bb.esya) === 389035000 ? 490035 : 490034, kalan), 0);
+          }
           if (state.donusum && donusumGorunur(state.donusum, BOOT?.character?.zone)) donusumGorsel(c, { pid: state.donusum.pid, b: state.donusum.b, bit: state.donusum.bit, gm: !!state.donusum.gm }, state.fitKendi, state.gear);
           // tek seferlik animasyonlar (saldırı, darbe, ölüm…) diğer oyunculara da gitsin
           const po = c.playOnce.bind(c), so = c.stopOnce.bind(c);
@@ -1150,22 +1160,22 @@ $('mini-dot').addEventListener('click', (e) => {
         if (yeni) {
           const eski = state.avatar;
           await state.gearReady; if (state.gear) await state.donanim?.applyGear(yeni, c.race, state.gear);
-          if (eski?.group) { eski.group.removeFromParent(); try { eski.dispose?.(); } catch {} }
+          if (eski?.group) { eski.group.removeFromParent(); try { eski.dispose?.(); } catch { } }
           player.add(yeni.group); state.avatar = yeni;
           yeni.sesSilah = eski?.sesSilah;
           const po = yeni.playOnce.bind(yeni), so = yeni.stopOnce.bind(yeni);
           yeni.playOnce = (n, o = {}) => { const r = po(n, o); if (r !== false && !(o.r && performance.now() < (state.yetenekYayinBit || 0))) state.net?.anim?.(n, !!o.hold, o.speed); return r; };
           yeni.stopOnce = (anlik) => { so(anlik); if (!state.yayinSustur) state.net?.anim?.(anlik ? 'stopx' : 'stop'); };
-          if (state.benimPel) pelerinUygula(BOOT.sb, yeni, c.race, state.benimPel).catch(() => {});
+          if (state.benimPel) pelerinUygula(BOOT.sb, yeni, c.race, state.benimPel).catch(() => { });
           state.fitKendi?.(yeni.group);
-          if (inv?.api) { inv.api.group.removeFromParent(); inv.api = null; createCharacter(c.race, { face: 0, hair: 0 }).then((api) => { if (!api || !inv) return; api.fxOk = false; api.group.scale.z = -1; inv.holder.add(api.group); inv.api = api; state.donanim?.applyGear(api, c.race, state.gear || []); }).catch(() => {}); }
+          if (inv?.api) { inv.api.group.removeFromParent(); inv.api = null; createCharacter(c.race, { face: 0, hair: 0 }).then((api) => { if (!api || !inv) return; api.fxOk = false; api.group.scale.z = -1; inv.holder.add(api.group); inv.api = api; state.donanim?.applyGear(api, c.race, state.gear || []); }).catch(() => { }); }
         }
       } catch (e) { console.warn('karakter değişimi', e); }
       dispatchEvent(new CustomEvent('ko-yetenek-sifirlandi'));   // kısayol çubuğunun 8 sayfası boşalır
       dispatchEvent(new CustomEvent('ko-stat-sifirlandi'));   // (6.11) ırk / meslek değişimi: stat presetleri de silindi (sunucu)
-      import('./yetenek.js').then((Y) => Y.yenileBilgi()).catch(() => {});
-      try { await state.inv?.reload?.(); } catch {}
-      if (d.stats) { try { state.combat?.applyStats?.(d.stats.ability ? { hp: d.stats.hp, max_hp: d.stats.max_hp, mp: d.stats.mp, max_mp: d.stats.max_mp } : d.stats); } catch {} }
+      import('./yetenek.js').then((Y) => Y.yenileBilgi()).catch(() => { });
+      try { await state.inv?.reload?.(); } catch { }
+      if (d.stats) { try { state.combat?.applyStats?.(d.stats.ability ? { hp: d.stats.hp, max_hp: d.stats.max_hp, mp: d.stats.mp, max_mp: d.stats.max_mp } : d.stats); } catch { } }
       state.net?.izle?.();   // diğer oyuncular yeni modeli görür (meta değişti → yeniden kurulur)
       hud.info?.('Your race / class has been changed. Stats, skills and the shortcut bar have been reset.', 'seviye');
     };
@@ -1182,7 +1192,7 @@ $('mini-dot').addEventListener('click', (e) => {
       state.nameSp = nameSprite(c.name, AD_RENK.ben, { gm: state.ghost }); player.add(state.nameSp);
       // KO PK sembolleri (NP / LP sıralaması): isimlerin solunda
       // Seed (kız) seçenek / yardımcı penceresi önceden hazırlanır: yerleşim + doku atlasları oyun açıldıktan kısa süre sonra iner, pencere açılınca her şey aynı anda görünür
-      setTimeout(() => { import('./secenek-ko.js').then((m) => m.secenekHazir()).catch(() => {}); for (const u of ['./assets/ui/seed/atlas_0.webp', './assets/ui/secek/atlas_0.webp', './assets/ui/secek/big_0.png']) { const im = new Image(); im.src = (window.KO_V || ((x) => x))(u); im.decode?.().catch(() => {}); } }, 4000);
+      setTimeout(() => { import('./secenek-ko.js').then((m) => m.secenekHazir()).catch(() => { }); for (const u of ['./assets/ui/seed/atlas_0.webp', './assets/ui/secek/atlas_0.webp', './assets/ui/secek/big_0.png']) { const im = new Image(); im.src = (window.KO_V || ((x) => x))(u); im.decode?.().catch(() => { }); } }, 4000);
       if (false && BOOT?.sb) import('./bilezik.js').then(({ initBilezik }) => { state.bilezik = initBilezik({ sb: BOOT.sb, state, benId: c.id, remotes }); }).catch((e) => console.warn('bilezik', e));   // KO ilk 3 klan bileziği
       if (BOOT?.sb) import('./rutbe.js').then(({ initRutbe }) => { state.rutbe = initRutbe({ sb: BOOT.sb, hud }); state.rutbe.isaretle(state.nameSp.userData.el, c.id); for (const [rid, r] of remotes) state.rutbe.isaretle(r.obj.userData.nameTag?.userData.el, rid); }).catch((e) => console.warn('rütbe', e));
       if (state.avatar) fitName(player, state.avatar.group, state.nameSp);
@@ -1202,8 +1212,10 @@ $('mini-dot').addEventListener('click', (e) => {
         state.npcs = n;
         import('./logos.js').then(({ logosKur }) => logosKur({ npcs: n, sb: BOOT?.sb || null, zone: ZONE })).catch((e) => console.warn('logos', e));   // Spirit of Logos: 4 saatte bir tek yerde
         const { initNpcUi } = await import('./npc-pencere.js');
-        state.npcUi = initNpcUi({ npcs: n, state, player, camera, canvas, sb: BOOT?.sb || null, character: BOOT?.character || null, zone: ZONE, hud,
-          say: (t, cls) => addLine(null, t, 0, cls), bubble: (root, tag, text) => chatBubble(root, tag, text, false, true) });
+        state.npcUi = initNpcUi({
+          npcs: n, state, player, camera, canvas, sb: BOOT?.sb || null, character: BOOT?.character || null, zone: ZONE, hud,
+          say: (t, cls) => addLine(null, t, 0, cls), bubble: (root, tag, text) => chatBubble(root, tag, text, false, true)
+        });
         setTimeout(() => import('./notice.js').then(({ noticeGoster }) => noticeGoster({ sb: BOOT?.sb || null, character: BOOT?.character || null })).catch((e) => console.warn('notice', e)), 2500);   // KO Notice: etkinlik varsa ilk girişte sağdan
         import('./oto-sohbet.js').then(({ initOtoSohbet }) => initOtoSohbet({ state, player, sb: BOOT?.sb || null, character: BOOT?.character || null, say: (t, cls) => addLine(null, t, 0, cls), bubble: (root, tag, text) => chatBubble(root, tag, text, false, true) })).catch((e) => console.warn('oto sohbet', e));   // NPC bağırmaları + otomatik duyurular
         // (3.11) KO parti sistemi (davet, parti penceresi, Party War Board, parti sohbeti)
@@ -1221,8 +1233,8 @@ $('mini-dot').addEventListener('click', (e) => {
             const { initGmWindow } = await import('./gm-pencere.js');
             state.gmWin = initGmWindow({ state, player, sb: BOOT.sb, character: BOOT.character, zone: ZONE, zoneName: () => hud.zoneName || ZONE, hud, say: (t, cls) => addLine(null, t, 0, cls), towers: () => state.towers });
             ustDugmeler();
-    // Tüm karakterler (normal + GM): tablet/mobil modu kontrolü ve oyun içi aç/kapat düğmesi
-    import('./tablet.js').then((T) => { T.tabletUygula({ state, hud, remotes, character: BOOT?.character, acik: T.tabletAcik() }); }).catch((e) => console.warn('tablet', e));
+            // Tüm karakterler (normal + GM): tablet/mobil modu kontrolü ve oyun içi aç/kapat düğmesi
+            import('./tablet.js').then((T) => { T.tabletUygula({ state, hud, remotes, character: BOOT?.character, acik: T.tabletAcik() }); }).catch((e) => console.warn('tablet', e));
             { const T = await import('./tablet.js'); if (T.tabletAcik()) T.tabletUygula({ state, hud, remotes, character: BOOT?.character }); }   // (7.11) tablet/mobil modu
           }
         }
@@ -1239,7 +1251,7 @@ $('mini-dot').addEventListener('click', (e) => {
           if (!data?.cikti) return;
           clearInterval(ardT); hud.notice?.('The Ardream level limit is 59 (characters that have ever reached level 60 cannot enter). You are being sent to Moradon…', 'hata');
           state.net?.halt?.(); const u = new URL(location.href); for (const k of ['x', 'z', 'bolge']) u.searchParams.delete(k); u.searchParams.set('karakter', BOOT.character.id); setTimeout(() => location.replace(u.toString()), 1500);
-        } catch {}
+        } catch { }
       };
       const ardT = setInterval(ardKontrol, 10000); ardKontrol();
     }
@@ -1256,23 +1268,25 @@ $('mini-dot').addEventListener('click', (e) => {
         import('./mail.js').then(({ initMail }) => { state.mail = initMail({ sb: BOOT.sb, character: BOOT.character, hud, state }); }).catch((e) => console.warn('mail', e));
         // KO dinlenme (oturma): görev çubuğu otur/kalk düğmesi, otururken EXP
         import('./dinlen.js').then(({ initDinlen }) => { state.dinlen = initDinlen({ sb: BOOT.sb, character: BOOT.character, hud, state }); }).catch((e) => console.warn('dinlenme', e));
-        import('./secenek-etki.js').catch(() => {});   // can / mana HUD (Sub HP Bar) her durumda kurulur
+        import('./secenek-etki.js').catch(() => { });   // can / mana HUD (Sub HP Bar) her durumda kurulur
         import('./seed-mesaj.js').then(({ seedMesajKur }) => seedMesajKur({ state: { ...state, hud, me: BOOT.character }, zone: ZONE, level: () => state.combat?.stats?.level ?? BOOT.character.level })).catch((e) => console.warn('seed', e));   // KO Seed yardımcısı mesajları (sağ alt)
         import('./maden.js').then(({ initMaden }) => { state.madenMod = initMaden({ sb: BOOT.sb, character: BOOT.character, hud, state, player, zone: ZONE }); }).catch((e) => console.warn('madencilik', e));
         // KO görevleri: NPC görev menüsü + mini haritanın altında görev takip penceresi
-        import('./gorev.js').then(({ initGorev }) => initGorev({ sb: BOOT.sb, character: BOOT.character, hud, seviye: () => state.combat?.stats?.level ?? BOOT.character.level,
+        import('./gorev.js').then(({ initGorev }) => initGorev({
+          sb: BOOT.sb, character: BOOT.character, hud, seviye: () => state.combat?.stats?.level ?? BOOT.character.level,
           onOdul: (d) => { state.combat?.odulUygula?.(d); return state.inv?.reload?.(); }, onEsya: () => state.inv?.reload?.(),
           sinif: () => BOOT.character.class,
-          esyaSay: (num) => { let n = 0; for (const [slot, e] of state.inv?.items || []) if (slot >= 14 && slot <= 41 && e.row.item_num === num) n += e.row.count || 1; return n; } }))
+          esyaSay: (num) => { let n = 0; for (const [slot, e] of state.inv?.items || []) if (slot >= 14 && slot <= 41 && e.row.item_num === num) n += e.row.count || 1; return n; }
+        }))
           .then((g) => { state.gorev = g; hud.onGorev = () => { state.ayarlar?.gorev?.().then((ok) => { if (!ok) g.seedAc(); }); }; let imza = ''; setInterval(() => { const it = state.inv?.items; if (!it) return; const s = [...it].map(([k, e]) => k + ':' + e.row.item_num + ':' + e.row.count).join(','); if (s !== imza) { imza = s; g.ciz(); } }, 1500); })
           .catch((e) => console.warn('görevler', e));
         // yetenekler: sunucu puan bilgisi + kısayol çubuğu (sürükle-bırak, 1-0 tuşları)
-        import('./yetenek.js').then((Y) => Y.setYetenekBaglam({ sb: BOOT.sb, character: BOOT.character, hud })).catch(() => {});
+        import('./yetenek.js').then((Y) => Y.setYetenekBaglam({ sb: BOOT.sb, character: BOOT.character, hud })).catch(() => { });
         // GM bildirimleri (seviye/statü/Noah/usta değişti → durumu yenile; eşya veritabanı izni → pencereyi aç)
         BOOT.sb.channel('gm-bildirim-' + BOOT.character.id).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'gm_bildirim', filter: `char_id=eq.${BOOT.character.id}` }, ({ new: b }) => {
           if (!b) return;
           if (b.veri?.mesaj) hud.notice?.(b.veri.mesaj, 'seviye');   // notice zaten aksiyon sohbetine de yazar (tek satır)
-          if (b.veri?.class) { BOOT.character.class = b.veri.class; import('./yetenek.js').then((Y) => Y.yenileBilgi()).catch(() => {}); }
+          if (b.veri?.class) { BOOT.character.class = b.veri.class; import('./yetenek.js').then((Y) => Y.yenileBilgi()).catch(() => { }); }
           if (b.tur === 'yenile') state.inv?.reload?.();
           if (b.tur === 'mineguard') state.mineguard?.uyari?.(b.veri || {});
           // web yönetici paneli: KC / susturma / ışınlama
@@ -1296,22 +1310,28 @@ $('mini-dot').addEventListener('click', (e) => {
         import('./reklam.js').then(({ initReklam }) => { state.reklam = initReklam({ sb: BOOT.sb, world, zone: ZONE }); }).catch((e) => console.warn('reklam', e));   // reklam alanları (Moradon bayrakları)
         import('./irk-degistir.js').then(({ initIrkDegistir }) => initIrkDegistir({ sb: BOOT.sb, character: BOOT.character, hud })).catch((e) => console.warn('ulus değiştirme', e));   // Nation Transfer
         import('./ms.js').then(({ initMs }) => { state.ms = initMs({ sb: BOOT.sb, character: BOOT.character, hud, state, zone: ZONE }); }).catch((e) => console.warn('monster stone', e));   // Monster Stone
-        BOOT.sb.rpc('ceza_durum').then(({ data }) => { if (data?.sustur) state.sustur = { bitis: data.bitis, neden: data.neden }; }, () => {});
+        BOOT.sb.rpc('ceza_durum').then(({ data }) => { if (data?.sustur) state.sustur = { bitis: data.bitis, neden: data.neden }; }, () => { });
         if (['freezone_a', 'freezone_b', 'freezone_c'].includes(ZONE)) import('./skor.js').then(({ initSkor }) => { state.skor = initSkor({ sb: BOOT.sb, character: BOOT.character, state }); }).catch((e) => console.warn('skor', e));   // Ardream Ulus Puanı Sıralaması (Alt basılı)
         import('./arena.js').then(({ initArena }) => { state.arena = initArena({ sb: BOOT.sb, character: BOOT.character, state, hud, player, remotes }); }).catch((e) => console.warn('arena', e));
-        if (['moradon', 'freezone_a', 'freezone_b', 'freezone_c', 'elmo2004', 'karus2004'].includes(ZONE)) import('./kapi.js').then(({ initKapi }) => { state.kapi = initKapi({ sb: BOOT.sb, character: BOOT.character, hud, state, player, camera, canvas, world });
+        if (['moradon', 'freezone_a', 'freezone_b', 'freezone_c', 'elmo2004', 'karus2004'].includes(ZONE)) import('./kapi.js').then(({ initKapi }) => {
+          state.kapi = initKapi({ sb: BOOT.sb, character: BOOT.character, hud, state, player, camera, canvas, world });
           // (31.10) Moradon base'deki iki ışınlanma kapısının üstünde adı: El Morad kırmızı, Karus mavi
           if (ZONE === 'moradon') for (const [ad, renk, x, z] of [['El Morad Warp Gate', '#ff4a3a', 837.4, 526.8], ['Karus Warp Gate', '#4aa8ff', 797.7, 526.9]]) {
             const t = textSprite(ad, { color: renk, cls: 'kapi-ad' }); const y = (state.heightAt?.(x, z) ?? 5) + 7.2; t.position.set(x, y, z); t.userData.menzil = 70; world.add(t);
-          } }).catch((e) => console.warn('kapı', e));
+          }
+        }).catch((e) => console.warn('kapı', e));
         // kale klan bayrakları: ulusun ilk 5 klanı bayrak direklerinde
         if (ZONE === 'elmo2004' || ZONE === 'karus2004' || ZONE === 'moradon') import('./bayrak.js').then(({ startBayraklar }) => { state.bayrak = startBayraklar({ sb: BOOT.sb, zone: ZONE, world }); }).catch((e) => console.warn('bayraklar', e));
         if (ZONE === 'moradon' && BOOT?.sb) import('./heykel.js').then(({ heykeller }) => { state.heykel = heykeller({ sb: BOOT.sb, world, state, serverId: BOOT.character?.server_id }); }).catch((e) => console.warn('heykel', e));   // KO sıralama heykelleri
         if (ZONE === 'moradon') import('./ors.js').then(({ initOrs }) => { state.ors = initOrs({ sb: BOOT.sb, character: BOOT.character, hud, state, player, camera, canvas, world }); }).catch((e) => console.warn('örs', e));
         import('./duello.js').then(({ initDuello }) => { state.duello = initDuello({ sb: BOOT.sb, character: BOOT.character, hud, state }); }).catch((e) => console.warn('duello', e));   // (3.11) KO Duel
-        import('./takas.js').then(({ initTakas }) => { state.takas = initTakas({ sb: BOOT.sb, character: BOOT.character, hud, state, pvp: { saldirabilir: (id) => state.arena?.saldirabilir(id), hedefle: (id) => state.arena?.hedefle(id) },
-          adOf: (id) => remotes.get(String(id))?.meta?.name || remotes.get(Number(id))?.meta?.name, konum: () => player.position,
-          posOf: (id) => (remotes.get(String(id)) || remotes.get(Number(id)))?.obj?.position || null }); }).catch((e) => console.warn('takas', e));
+        import('./takas.js').then(({ initTakas }) => {
+          state.takas = initTakas({
+            sb: BOOT.sb, character: BOOT.character, hud, state, pvp: { saldirabilir: (id) => state.arena?.saldirabilir(id), hedefle: (id) => state.arena?.hedefle(id) },
+            adOf: (id) => remotes.get(String(id))?.meta?.name || remotes.get(Number(id))?.meta?.name, konum: () => player.position,
+            posOf: (id) => (remotes.get(String(id)) || remotes.get(Number(id)))?.obj?.position || null
+          });
+        }).catch((e) => console.warn('takas', e));
         import('./etkiler.js').then(({ initEtkiler }) => { state.etkiler = initEtkiler({ sb: BOOT.sb, character: BOOT.character, hud, state }); }).catch((e) => console.warn('etkiler', e));
         import('./kisayol.js').then(({ initKisayol }) => { state.kisayol = initKisayol({ character: BOOT.character, state, hud }); }).catch((e) => console.warn('kısayol', e));
         import('./genie.js').then(({ initGenie }) => { state.genie = initGenie({ sb: BOOT.sb, character: BOOT.character, state, hud, world }); }).catch((e) => console.warn('genie', e));
@@ -1329,7 +1349,7 @@ $('mini-dot').addEventListener('click', (e) => {
           state.donanim?.setFx?.(state.fx);
           if (state.gear && state.avatar) state.donanim?.applyGear(state.avatar, BOOT.character.race, state.gear, true);
           gmAura(player, state.ghost && gmFxAcik());
-          if (state.ghost) { let pe = false; try { pe = localStorage.getItem('ko-gm-peri') === '1'; } catch {} window.__gmPeriAyarla(pe); import('./gm-yardimci.js').then(({ yardimciAyar }) => window.__gmYdAyarla(yardimciAyar())).catch(() => {}); }
+          if (state.ghost) { let pe = false; try { pe = localStorage.getItem('ko-gm-peri') === '1'; } catch { } window.__gmPeriAyarla(pe); import('./gm-yardimci.js').then(({ yardimciAyar }) => window.__gmYdAyarla(yardimciAyar())).catch(() => { }); }
           for (const [id, r] of remotes) gmEkUzak(id, r);
           for (const [id, r] of remotes) { gmAura(r.obj, GMS.has(Number(id)) && r.meta?.gmfx !== false); if (r.meta?.gn) genieUzak(r.obj, true); }
           // KO bölge efektleri (<zone>.opdsub): şelale / çeşme suyu, fenerler, ocaklar… nesneye bağlı döngü efektleri
@@ -1347,7 +1367,7 @@ $('mini-dot').addEventListener('click', (e) => {
               for (const r of yer) if (r[0] === '70119_mora_forge_wing.fxb' && Math.abs(r[1] - 755.26) < 0.5 && Math.abs(r[3] - 351) < 0.5) { r[1] = 766.56; r[2] = 23.14; r[3] = 340.02; r[4] = 0; r[5] = 0; r[6] = 0; r[7] = 1; }
               if (ZONE === 'moradon' && !yer.some((r) => r[0] === 'moru_parti_2.fxb')) yer.push(['moru_parti_2.fxb', 816.14, 16, 607.18, 0, 0, 0, 1, 1]);
               // sırayla: aynı adlı efektte önce eklenen kütüphane geçerli (Storage fxzone asıl kaynak; fxzone2/3 yalnız eksikleri tamamlar — paralel yüklemede fxzone3'ün eksik dokulu kopyası öne geçip beyaz kareler çıkarıyordu)
-              for (const b of [`${params.get('npcassets') || REMOTE_ZONES}/fxzone`, './assets/fxzone2', './assets/fxzone3', './assets/fxzone4']) await F.fxEkle(b).catch(() => {});   // fxzone3: meşale/ateş (2010_fire_ground), fener ışıkları, şelale…
+              for (const b of [`${params.get('npcassets') || REMOTE_ZONES}/fxzone`, './assets/fxzone2', './assets/fxzone3', './assets/fxzone4']) await F.fxEkle(b).catch(() => { });   // fxzone3: meşale/ateş (2010_fire_ground), fener ışıkları, şelale…
               const liste = []; let msKapilar = null;
               // Moradon ulus kapıları (corea_soccer_post_*): El Morad kapısı mavi, Karus kapısı kırmızı (dosyada ters) ve %51 yavaş dönüş (0,7 × 0,7)
               const KAPI_FX = ZONE === 'moradon' ? { 'corea_soccer_post_alll.fxb': 'corea_soccer_post_blue.fxb', 'corea_soccer_post_blue.fxb': 'corea_soccer_post_alll.fxb' } : {};
@@ -1389,7 +1409,8 @@ $('mini-dot').addEventListener('click', (e) => {
         YUKLE.push(import('./loot.js').then(({ startLoot }) => startLoot({ sb: BOOT.sb, character: BOOT.character, world, state, player, hud, camera, canvas, inv: () => state.inv }))
           .then((l) => { state.loot = l; }).catch((e) => console.warn('sandıklar', e)));
         // envanter (KO çanta yuvaları) + KO statü sistemi
-        YUKLE.push(import('./envanter.js').then(({ initInventory }) => initInventory({ sb: BOOT.sb, character: BOOT.character, hud, onceden: INV_ON, gmMi: () => !!state.ghost, onDonusum: (num) => state.donusumApi?.ac(num), onPet: { esyaMi: (it) => state.pet?.esyaMi(it), kullan: (s, it) => state.pet?.kullan(s, it), kisayol: () => state.kisayol }, onStats: (d) => state.combat?.applyStats?.(d),
+        YUKLE.push(import('./envanter.js').then(({ initInventory }) => initInventory({
+          sb: BOOT.sb, character: BOOT.character, hud, onceden: INV_ON, gmMi: () => !!state.ghost, onDonusum: (num) => state.donusumApi?.ac(num), onPet: { esyaMi: (it) => state.pet?.esyaMi(it), kullan: (s, it) => state.pet?.kullan(s, it), kisayol: () => state.kisayol }, onStats: (d) => state.combat?.applyStats?.(d),
           onUse: (d, it) => {   // iksir / parşömen kullanıldı
             if (d.miktar || d.heal) state.gorunmez?.boz?.('iksir kullandın');   // KO: iksir görünmezliği kaldırır (hız parşömeni gibi güçlendirmeler kaldırmaz)
             state.combat?.applyStats?.({ hp: d.hp, mp: d.mp, max_hp: d.max_hp, max_mp: d.max_mp });
@@ -1404,12 +1425,13 @@ $('mini-dot').addEventListener('click', (e) => {
             if (String(d.buff) === '3') state.boyutEtki?.(Number(it?.Effect1), Number(d.sure) || 60);   // KO BUFF_TYPE_SIZE: Bezoar → dev, Glutinous Rice Cake → cüce
             dispatchEvent(new CustomEvent('ko-esya-kullanildi', { detail: d }));
           }, onEquip: async (eq) => {
-          await state.gearReady; const D = state.donanim; if (!D) return;
-          state.sonEq = eq; state.gear = D.gearCodes(kaskFiltre(eq)); const race = BOOT.character.race;
-          state.weaponEl = (state.gear.find((g) => g[0] === 6) || [])[2] || 0;
-          Promise.resolve(D.applyGear(state.avatar, race, state.gear)).then(() => donusumGiydir(state.avatar, state.gear)); if (inv?.api) D.applyGear(inv.api, race, state.gear);
-          state.net?.setGear?.(state.gear);
-        } }))
+            await state.gearReady; const D = state.donanim; if (!D) return;
+            state.sonEq = eq; state.gear = D.gearCodes(kaskFiltre(eq)); const race = BOOT.character.race;
+            state.weaponEl = (state.gear.find((g) => g[0] === 6) || [])[2] || 0;
+            Promise.resolve(D.applyGear(state.avatar, race, state.gear)).then(() => donusumGiydir(state.avatar, state.gear)); if (inv?.api) D.applyGear(inv.api, race, state.gear);
+            state.net?.setGear?.(state.gear);
+          }
+        }))
           .then((inv) => { state.inv = inv; }).catch((e) => console.warn('envanter', e)));
         // statü penceresindeki Reset Stat: KO stat sıfırlama (ücret seviyeye göre, giyili eşya olmamalı) — sunucu stat_reset
         hud.onGunlukSira = () => import('./gunluk-sira.js').then((M) => M.gunlukSiraAc({ sb: BOOT.sb, character: BOOT.character, hud })).catch((e) => console.warn('daily rank', e));
@@ -1498,7 +1520,7 @@ $('mini-dot').addEventListener('click', (e) => {
         const { data, error } = await BOOT.sb.rpc('town', { p_char: BOOT.character.id });
         if (error) { hud.notice?.(error.message, 'hata'); return; }
         if (!data?.ok) { hud.notice?.(data?.reason || 'Teleport failed.', 'hata'); return; }
-        try { state.genie?.durdur?.('You returned to town; Knight Genie has been disabled.'); } catch {}   // KO: town atınca çalışan Genie durur
+        try { state.genie?.durdur?.('You returned to town; Knight Genie has been disabled.'); } catch { }   // KO: town atınca çalışan Genie durur
         const x = Number(data.x), z = Number(data.z);
         if (data.bolge_degisti) { hud.notice?.('Leaving the arena and returning to Moradon…', 'seviye'); state.net?.halt?.(); const u = new URL(location.href); for (const k of ['x', 'z', 'bolge']) u.searchParams.delete(k); u.searchParams.set('karakter', BOOT.character.id); setTimeout(() => location.replace(u.toString()), 600); return; }
         player.position.set(x, state.heightAt(x, z), z); state.target = null; marker.visible = false; state.net?.kick?.();
@@ -1519,11 +1541,11 @@ $('mini-dot').addEventListener('click', (e) => {
     try {
       const dokular = new Set();
       scene.traverse((o) => { const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; for (const m of ms) { for (const v of Object.values(m)) if (v?.isTexture) dokular.add(v); if (m.uniforms) for (const u of Object.values(m.uniforms)) if (u?.value?.isTexture) dokular.add(u.value); } });
-      let i = 0; for (const t of dokular) { try { renderer.initTexture(t); } catch {} if (++i % 40 === 0) await new Promise((r) => setTimeout(r, 0)); }
+      let i = 0; for (const t of dokular) { try { renderer.initTexture(t); } catch { } if (++i % 40 === 0) await new Promise((r) => setTimeout(r, 0)); }
       if (renderer.compileAsync) await yukleBekle(renderer.compileAsync(scene, camera), 15000);
     } catch (e) { console.warn('ön yükleme', e); }
     // (8.11) harita tamamen yüklendikten sonra karakter zemine (köprü / platform dahil) yeniden oturtulur: havadan düşmez, zeminin altına girmez
-    try { const px = player.position.x, pz = player.position.z; let yy = state.heightAt(px, pz); if (state.col) { const yc = state.col.heightNear(px, player.position.y + 0.5, pz); if (yc > yy && yc < yy + 3) yy = yc; } if (Number.isFinite(yy)) player.position.y = yy; } catch {}
+    try { const px = player.position.x, pz = player.position.z; let yy = state.heightAt(px, pz); if (state.col) { const yc = state.col.heightNear(px, player.position.y + 0.5, pz); if (yc > yy && yc < yy + 3) yy = yc; } if (Number.isFinite(yy)) player.position.y = yy; } catch { }
     for (let k = 0; k < 6; k++) await new Promise((r) => requestAnimationFrame(() => r()));
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 120))));
     // KO launcher: her şey yüklendi → START GAME etkin; basılana dek karakter kıpırdamaz, moblar/kuleler saldırmaz
@@ -1537,7 +1559,7 @@ $('mini-dot').addEventListener('click', (e) => {
     }
     $('yukleniyor').classList.add('bitti');
     state.net?.yuklendi?.();   // (8.11) artık diğer oyuncular beni görür
-    try { sessionStorage.removeItem('ko-yukleniyor'); } catch {}   // yükleme bitti: artık F5 girişe atmaz (oyun içi F5 normal)
+    try { sessionStorage.removeItem('ko-yukleniyor'); } catch { }   // yükleme bitti: artık F5 girişe atmaz (oyun içi F5 normal)
     ustDugmeler();
     // Tüm karakterler (normal + GM): tablet/mobil modu kontrolü ve oyun içi aç/kapat düğmesi
     import('./tablet.js').then((T) => { T.tabletUygula({ state, hud, remotes, character: BOOT?.character, acik: T.tabletAcik() }); }).catch((e) => console.warn('tablet', e));
@@ -1545,11 +1567,12 @@ $('mini-dot').addEventListener('click', (e) => {
     BOOT?.sb?.rpc('koruma_baslat', { p_char: BOOT.character.id }).then(({ data }) => {
       if (!data?.ok) return; const sn = Number(data.sure) || 5;
       state.gorunmez?.koruma?.(sn); hud.info?.(`Login protection: you are immune to damage for ${sn} seconds.`, 'beceri');
-    }).catch(() => {});
+    }).catch(() => { });
     { // bölgeye giriş yazısı: maden alanı girişi gibi ekranın ortasında süzülen yazı (1 sn belirir, 4 sn kalır, 1 sn'de silinir)
       const t = `Welcome to ${ZONE === 'moradon' ? 'Moradon' : (hud.zoneName || ZONE)}!`;
       const el = document.createElement('div'); el.className = 'maden-orta-yazi bolge-giris-yazi'; el.textContent = t; document.body.append(el);
-      void el.offsetWidth; el.classList.add('gor'); setTimeout(() => el.classList.remove('gor'), 5000); setTimeout(() => el.remove(), 6500); }
+      void el.offsetWidth; el.classList.add('gor'); setTimeout(() => el.classList.remove('gor'), 5000); setTimeout(() => el.remove(), 6500);
+    }
     window.__ko = { THREE, scene, camera, player, state, renderer, world, remotes, sb: BOOT?.sb, character: BOOT?.character, hud };   // hata ayıklama/test
   } catch (e) {
     console.error(e);
@@ -1598,7 +1621,7 @@ const addLine = (name, text, nation, cls, charId = null) => {
     k.addEventListener('click', (e) => {
       e.stopPropagation(); const ad = k.dataset.ad; state.engelli ||= new Set();
       const kapat = !state.engelli.has(ad); if (kapat) state.engelli.add(ad); else state.engelli.delete(ad);
-      try { localStorage.setItem('ko-chatblock-' + Number(BOOT?.character?.id), JSON.stringify([...state.engelli])); } catch {}
+      try { localStorage.setItem('ko-chatblock-' + Number(BOOT?.character?.id), JSON.stringify([...state.engelli])); } catch { }
       document.querySelectorAll('#sohbet-mesajlar .sohbet-kutu').forEach((x) => { if (x.dataset.ad === ad) x.classList.toggle('secili', kapat); });
       hud.info?.(`[${name}] ${kapat ? 'The chatting will be disabled.' : 'The chatting will be enabled.'}`, 'soluk');
     });
@@ -1701,7 +1724,7 @@ function ustDugmeler() {
   const premium = !!BOOT?.character?.premium;
   const btns = [];   // (31.10) sağ üstte yalnız sunucu düğmesi: "ARES - 1" (GM paneli /gm komutuyla açılır)
   // sunucu + kanal düğmesi (KO: "ROSETTA1")
-  let sv = ''; try { sv = sessionStorage.getItem('ko-sunucu') || localStorage.getItem('ko-sunucu') || ''; } catch {}
+  let sv = ''; try { sv = sessionStorage.getItem('ko-sunucu') || localStorage.getItem('ko-sunucu') || ''; } catch { }
   if (['freezone_a', 'freezone_b', 'freezone_c'].includes(ZONE)) sv = sv.replace(/\d+\s*$/, '1');   // tek kanallı bölgeler
   { const m = /^(.*?)\s*-?\s*(\d+)\s*$/.exec(sv || ''); btns.push(['sunucu', m ? `${m[1].replace(/\s+/g, '').toUpperCase()} - ${m[2]}` : (sv || 'ARES - 1').toUpperCase()]); }
   bar.innerHTML = '';
@@ -1770,20 +1793,25 @@ async function runCommand(line) {
   // KO özel mesaj: /pm Ad mesaj (ya da /w Ad mesaj); posta: /mail
   { const m = /^\/(pm|w|ozel|özel)\s+(\S+)\s*(.*)$/i.exec(line); if (m && state.pm) { state.pm.adIle(m[2], m[3]); return; } }
   // GM: /cash <oyuncu> <miktar> → Knight Cash ver (eksi değer düşer)
-  { const m = /^\/(cash|kc)\s+(\S+)\s+(-?\d+)$/i.exec(line); if (m) {
-    if (!state.ghost) { addLine(null, 'This command is for GMs only.', 0, 'hata'); return; }
-    BOOT.sb.rpc('gm_cash_ver', { p_char: BOOT.character.id, p_ad: m[2], p_miktar: Number(m[3]) }).then(({ data, error }) => {
-      if (error) return addLine(null, 'Cash: ' + error.message, 0, 'hata');
-      if (!data?.ok) return addLine(null, 'Cash: ' + (data?.reason || 'failed'), 0, 'hata');
-      addLine(null, `${data.ad}: Knight Cash ${Number(m[3]) >= 0 ? '+' : ''}${Number(m[3]).toLocaleString('en-US')} (total ${Number(data.cash).toLocaleString('en-US')} KC).`, 0, 'tamam');
-      if (data.ad.toLowerCase() === String(BOOT.character.name).toLowerCase()) { BOOT.character.cash = data.cash; dispatchEvent(new CustomEvent('ko-cash', { detail: data.cash })); }
-    });
-    return; } }
+  {
+    const m = /^\/(cash|kc)\s+(\S+)\s+(-?\d+)$/i.exec(line); if (m) {
+      if (!state.ghost) { addLine(null, 'This command is for GMs only.', 0, 'hata'); return; }
+      BOOT.sb.rpc('gm_cash_ver', { p_char: BOOT.character.id, p_ad: m[2], p_miktar: Number(m[3]) }).then(({ data, error }) => {
+        if (error) return addLine(null, 'Cash: ' + error.message, 0, 'hata');
+        if (!data?.ok) return addLine(null, 'Cash: ' + (data?.reason || 'failed'), 0, 'hata');
+        addLine(null, `${data.ad}: Knight Cash ${Number(m[3]) >= 0 ? '+' : ''}${Number(m[3]).toLocaleString('en-US')} (total ${Number(data.cash).toLocaleString('en-US')} KC).`, 0, 'tamam');
+        if (data.ad.toLowerCase() === String(BOOT.character.name).toLowerCase()) { BOOT.character.cash = data.cash; dispatchEvent(new CustomEvent('ko-cash', { detail: data.cash })); }
+      });
+      return;
+    }
+  }
   if (/^\/(mail|posta)\s*$/i.test(line) && state.mail) { state.mail.ac(); return; }
   const { handleCommand } = await import('./gm.js');
-  await handleCommand(line, { sb: BOOT.sb, character: BOOT.character, say: (t, cls) => addLine(null, t, 0, cls), net: state.net, npcUi: state.npcUi, gmWin: state.gmWin, isGm: !!state.ghost, hud,
+  await handleCommand(line, {
+    sb: BOOT.sb, character: BOOT.character, say: (t, cls) => addLine(null, t, 0, cls), net: state.net, npcUi: state.npcUi, gmWin: state.gmWin, isGm: !!state.ghost, hud,
     konum: () => ({ x: +player.position.x.toFixed(1), z: +player.position.z.toFixed(1) }),
-    isinla: (x, z) => { player.position.set(x, state.heightAt(x, z), z); state.target = null; marker.visible = false; state.net?.kick?.(); } });
+    isinla: (x, z) => { player.position.set(x, state.heightAt(x, z), z); state.target = null; marker.visible = false; state.net?.kick?.(); }
+  });
 }
 async function startMultiplayer({ sb, character }) {
   if (!document.getElementById('yukleniyor')?.classList.contains('bitti')) window.__koYuklendi = false;
@@ -1800,7 +1828,7 @@ async function startMultiplayer({ sb, character }) {
     onCagir: (state.cagrildi = (p) => {
       const x = Number(p.x), z = Number(p.z); if (!Number.isFinite(x) || !Number.isFinite(z)) return;
       hud.info?.(p.ad && !p.gm ? `${p.ad} has summoned you.` : `GM ${p.gm || ''} has summoned you.`, 'tamam');
-      if (p.zone === character.zone) { player.position.set(x, state.heightAt(x, z), z); state.target = null; if (p.ad && !p.gm) setTimeout(() => { try { state.combat?.benFx?.(401, { eklem: 2, omur: 3000 }); } catch {} }, 60); marker.visible = false; state.net?.kick?.(); return; }
+      if (p.zone === character.zone) { player.position.set(x, state.heightAt(x, z), z); state.target = null; if (p.ad && !p.gm) setTimeout(() => { try { state.combat?.benFx?.(401, { eklem: 2, omur: 3000 }); } catch { } }, 60); marker.visible = false; state.net?.kick?.(); return; }
       state.net?.halt?.(); const u = new URL(location.href); u.searchParams.delete('x'); u.searchParams.delete('z'); u.searchParams.delete('bolge'); u.searchParams.set('karakter', character.id);
       setTimeout(() => location.replace(u.toString()), 400);
     }),
@@ -1812,7 +1840,7 @@ async function startMultiplayer({ sb, character }) {
       obj.userData.nameTag = nameSprite(`${meta.name}`, adRenk, { gm: GMS.has(Number(id)) }); obj.add(obj.userData.nameTag); state.rutbe?.isaretle(obj.userData.nameTag.userData.el, id);
       if (meta.klan) klanEtiketi(obj.userData.nameTag, meta.klan, !!meta.kl);
       if (meta.un) unvanEtiketi(obj.userData.nameTag, meta.un);
-      obj.userData.pel = kralPel(id, meta.nation, meta.pel || null); obj.userData.pelHam = meta.pel || null; if (obj.userData.chr && obj.userData.pel) pelerinUygula(BOOT.sb, obj.userData.chr, meta.race, obj.userData.pel).catch(() => {});
+      obj.userData.pel = kralPel(id, meta.nation, meta.pel || null); obj.userData.pelHam = meta.pel || null; if (obj.userData.chr && obj.userData.pel) pelerinUygula(BOOT.sb, obj.userData.chr, meta.race, obj.userData.pel).catch(() => { });
       obj.userData.bo = meta.bo || 100; obj.userData.don = meta.don || null;
       if (obj.userData.chr) fitName(obj, obj.userData.chr.group, obj.userData.nameTag);
       obj.visible = false; world.add(obj); remotes.set(id, { obj, target: null, meta });
@@ -1824,20 +1852,24 @@ async function startMultiplayer({ sb, character }) {
       if (meta.hayalet) remotes.get(id).hayalet = true;   // (2.11) sohbette "has entered the zone" yazılmaz
     }),
     onHp: (id, p) => { const r = remotes.get(id) || remotes.get(Number(id)); if (r) { r.hp = p.hp; r.max_hp = p.max_hp; } state.arena?.canYayini?.(id, p); },
-    onMeta: (id, meta) => { const r = remotes.get(id) || remotes.get(Number(id)); if (!r) return; r.meta = { ...r.meta, ...meta }; gmEkUzak(id, r); gmAura(r.obj, GMS.has(Number(id)) && meta.gmfx !== false); if (!!r.obj.userData.genieIst !== !!meta.gn) genieUzak(r.obj, meta.gn); if (!!r.gz !== !!meta.gz) state.gorunmez?.uzakAyarla(r, meta.gz, meta.gzs); klanEtiketi(r.obj.userData.nameTag, meta.klan || null, !!meta.kl); unvanEtiketi(r.obj.userData.nameTag, meta.un || null);
-      r.obj.userData.pelHam = meta.pel || null; r.obj.userData.pel = kralPel(id, r.meta.nation, meta.pel || null); if (r.obj.userData.chr) pelerinUygula(BOOT.sb, r.obj.userData.chr, r.meta.race, r.obj.userData.pel).catch(() => {});
+    onMeta: (id, meta) => {
+      const r = remotes.get(id) || remotes.get(Number(id)); if (!r) return; r.meta = { ...r.meta, ...meta }; gmEkUzak(id, r); gmAura(r.obj, GMS.has(Number(id)) && meta.gmfx !== false); if (!!r.obj.userData.genieIst !== !!meta.gn) genieUzak(r.obj, meta.gn); if (!!r.gz !== !!meta.gz) state.gorunmez?.uzakAyarla(r, meta.gz, meta.gzs); klanEtiketi(r.obj.userData.nameTag, meta.klan || null, !!meta.kl); unvanEtiketi(r.obj.userData.nameTag, meta.un || null);
+      r.obj.userData.pelHam = meta.pel || null; r.obj.userData.pel = kralPel(id, r.meta.nation, meta.pel || null); if (r.obj.userData.chr) pelerinUygula(BOOT.sb, r.obj.userData.chr, r.meta.race, r.obj.userData.pel).catch(() => { });
       r.obj.userData.bo = meta.bo || 100; r.obj.userData.don = meta.don || null;
       const c = r.obj.userData.chr, fit = (m) => fitName(r.obj, m, r.obj.userData.nameTag);
       if (c) { boyutUygula(c, r.obj.userData.bo, fit); donusumGorsel(c, r.obj.userData.don, fit, r.obj.userData.gear); }
-      state.pet?.uzak(id, meta.pt || null); },
+      state.pet?.uzak(id, meta.pt || null);
+    },
     onGear: (id, gear) => {
       const r = remotes.get(id); if (!r) return;
       r.obj.userData.gear = gear;
       const c = r.obj.userData.chr; if (c) donanimIzle(state.gearReady?.then(() => state.donanim?.applyGear(c, r.meta.race, gear)).then(() => donusumGiydir(c, gear)));
     },
     // bağlantısı kopan oyuncu (PvP bölgesi): 10 sn sahada kalır, adının altında "Bağlantı koptu"
-    onKopuk: (id, v) => { const r = remotes.get(id); if (!r) return; const el = r.obj.userData.nameTag?.userData?.el; el?.classList.toggle('ad-kopuk', !!v); r.obj.userData.kopuk = !!v;
-      if (v) addLine(null, `${r.meta.name} has lost connection.`); },
+    onKopuk: (id, v) => {
+      const r = remotes.get(id); if (!r) return; const el = r.obj.userData.nameTag?.userData?.el; el?.classList.toggle('ad-kopuk', !!v); r.obj.userData.kopuk = !!v;
+      if (v) addLine(null, `${r.meta.name} has lost connection.`);
+    },
     onBaglanti: (st) => state.baglanti?.kanal?.(st),
     onLeave: (state.uzakAyril = (id, bilgi = {}) => { const r = remotes.get(id); state.yardimci?.kaldir(String(id)); if (r) { r.obj.userData.chr?._gmPeri?.dispose?.(); r.obj.userData.gmFx?.stop(); genieUzak(r.obj, false); for (const g of Object.values(r.obj.userData.chr?._glow || {})) for (const b of g.b) b.dispose(); for (const b of r.obj.userData.chr?._pathos || []) b.dispose(); r.obj.userData.chr?._pathos?.splice(0); r.obj.userData.chr?._fxKanat?.(); for (const b of r.obj.userData.chr?._peri?.fx || []) b?.dispose?.(); r.obj.userData.chr?._bilezik?.dispose(); r.obj.userData.chr?._kollukFx?.dispose?.(); state.pet?.uzak(id, null); world.remove(r.obj); remotes.delete(id); if (bilgi.sebep === 'pvp_dc') addLine(null, `${r.meta.name} was disconnected from the game due to a lost connection.`); } }),   // (2.11) sohbette "has left." yazılmaz,
     onPos: (state.uzakKonum = (id, p) => {
@@ -1937,11 +1969,11 @@ async function startMultiplayer({ sb, character }) {
   addEventListener('ko-olum', () => { if (state.boyutTaban != null) { clearTimeout(boyutT); state.boyutAyarla(character.id, state.boyutTaban, true); state.boyutTaban = null; } });   // KO: ölünce boyut normale döner
   // dönüşüm (Transformation Totem / Scroll): kısayoldan ya da çantadan kullanılınca liste penceresi
   state.donusumApi = initDonusum({ sb, character, hud, state });
-  state.pelerinKendi = (pel) => { state.benimPelHam = pel || null; state.benimPel = kralPel(character.id, character.nation, pel || null); if (state.avatar) pelerinUygula(sb, state.avatar, character.race, state.benimPel).catch(() => {}); };
+  state.pelerinKendi = (pel) => { state.benimPelHam = pel || null; state.benimPel = kralPel(character.id, character.nation, pel || null); if (state.avatar) pelerinUygula(sb, state.avatar, character.race, state.benimPel).catch(() => { }); };
   // kral değişince: kendi ve bölgedeki oyuncuların pelerini (kral pelerini) yeniden
   addEventListener('ko-kral-degisti', () => {
     state.pelerinKendi?.(state.benimPelHam ?? null);
-    for (const [id, r] of remotes) { const yeni = kralPel(id, r.meta?.nation, r.obj.userData.pelHam ?? r.obj.userData.pel ?? null); if (JSON.stringify(yeni) !== JSON.stringify(r.obj.userData.pel)) { r.obj.userData.pel = yeni; if (r.obj.userData.chr) pelerinUygula(sb, r.obj.userData.chr, r.meta.race, yeni).catch(() => {}); } }
+    for (const [id, r] of remotes) { const yeni = kralPel(id, r.meta?.nation, r.obj.userData.pelHam ?? r.obj.userData.pel ?? null); if (JSON.stringify(yeni) !== JSON.stringify(r.obj.userData.pel)) { r.obj.userData.pel = yeni; if (r.obj.userData.chr) pelerinUygula(sb, r.obj.userData.chr, r.meta.race, yeni).catch(() => { }); } }
   });
   state.remotes = remotes; state.unvanEtiketi = unvanEtiketi;
   state.petP = import('./pet.js').then(({ initPet }) => { state.pet = initPet({ sb, character, state, hud, world, player, nameSprite }); import('./pet-bar.js').then(({ initPetBar }) => { state.petBar = initPetBar({ state }); }).catch((e) => console.warn('pet-bar', e)); }).catch((e) => console.warn('pet', e));
@@ -2019,7 +2051,7 @@ async function startMultiplayer({ sb, character }) {
   };
 }
 // KO: seviye atlayınca sağ altta Seed bildirimi (re_quest_seed) — combat.js / görev ödülü 'ko-seviye' olayı
-addEventListener('ko-seviye', () => { import('./ko-bildirim.js').then((M) => M.seviyeSeed()).catch(() => {}); });
+addEventListener('ko-seviye', () => { import('./ko-bildirim.js').then((M) => M.seviyeSeed()).catch(() => { }); });
 
 // (8.11) Disarm: sağ el (yuva6) silahı süre boyunca gizlenir; donanım yenilense de süre bitene dek gizli kalır, sonra yeniden görünür (envanter değişmez)
 function silahGizleKur(st) {
