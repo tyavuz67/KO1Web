@@ -450,3 +450,27 @@ export async function initInventory({ sb, character, hud, onStats, onEquip, onUs
   const dayanikYaz = (slot, d) => { const e = items.get(Number(slot)); if (e) { e.row.durability = Number(d); tipYenile(); } };
   return { tasi, reload: () => Promise.all([load(), stats()]).then((r) => { tipYenile(); return r; }), stats, kullan, kullanilir, dayanikYaz, tipYenile, get items() { return items; } };
 }
+// === PREMIUM KIRDIRMA FONKSİYONU (30 Gün) ===
+window.premiumKirdir = async function(preTuru) { // 'BRONZE', 'GOLD', 'PLATINUM', 'DC', 'EXP', 'WAR', 'SWITCH'
+  const bitis = new Date();
+  bitis.setDate(bitis.getDate() + 30);
+
+  const { error } = await BOOT.sb
+    .from('characters')
+    .update({
+      active_premium: preTuru,
+      premium_expire: bitis.toISOString()
+    })
+    .eq('id', BOOT.character.id);
+
+  if (error) {
+    console.error('Premium kırdırma hatası:', error);
+    return;
+  }
+
+  // Bonusları TAM BU ANDA Supabase'den çekip aktif et
+  if (typeof window.yenilePremiumBonus === 'function') {
+    await window.yenilePremiumBonus();
+  }
+  alert(preTuru + ' Premium aktif edildi! Tüm bonuslar devrede.');
+};
