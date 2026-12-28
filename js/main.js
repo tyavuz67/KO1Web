@@ -1234,6 +1234,7 @@ $('mini-dot').addEventListener('click', (e) => {
             state.gmWin = initGmWindow({ state, player, sb: BOOT.sb, character: BOOT.character, zone: ZONE, zoneName: () => hud.zoneName || ZONE, hud, say: (t, cls) => addLine(null, t, 0, cls), towers: () => state.towers });
             ustDugmeler();
             // Tüm karakterler (normal + GM): tablet/mobil modu kontrolü ve oyun içi aç/kapat düğmesi
+            
             import('./tablet.js').then((T) => { T.tabletUygula({ state, hud, remotes, character: BOOT?.character, acik: T.tabletAcik() }); }).catch((e) => console.warn('tablet', e));
             { const T = await import('./tablet.js'); if (T.tabletAcik()) T.tabletUygula({ state, hud, remotes, character: BOOT?.character }); }   // (7.11) tablet/mobil modu
           }
