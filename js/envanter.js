@@ -304,7 +304,14 @@ export async function initInventory({ sb, character, hud, onStats, onEquip, onUs
   const canManaIksiri = (it) => /^(holy water|water of |potion of (life|spirit|intelligence|sagacity|wisdom|soul)|premium potion (hp|mp))/i.test(String(it?.strName || '').trim());
   const MS_ESYA = new Set([900144023, 300144036, 300145037, 300145039]);   // Monster Stone (yetenek çubuğundan kullanılır)
   const IRK_ESYA = new Set([810096000, 800016000]);   // Nation Transfer → ulus değiştirme (irk-degistir.js)
-  const kullanilir = (it) => IRK_ESYA.has(Number(it?.Num)) || DONUSUM_ESYA.has(Number(it?.Num)) || MS_ESYA.has(Number(it?.Num)) || Number(it?.Num) === 389191000 || ((Number(it?.Countable) > 0 || Number(it?.Kind) === 255) && Number(it?.Effect1) >= 490000);   // 255: premium iksir / 30'luk scroll (dayanıklılık = kullanım hakkı)
+  const kullanilir = (it) => {
+    if (!it) return false;
+    const n = Number(it.Num), nm = String(it.strName || ''), kind = Number(it.Kind);
+    return IRK_ESYA.has(n) || DONUSUM_ESYA.has(n) || MS_ESYA.has(n) || n === 389191000
+      || ((Number(it.Countable) > 0 || kind === 255) && Number(it.Effect1) >= 490000)
+      || kind === 95 || kind === 255
+      || /\b(premium|voucher|certificate|scroll|potion|maestro|duration|enchant|trina|karivdis|shadow|bless|holy water|spirit of)\b/i.test(nm);
+  };   // 255: premium / iksir / scroll / voucher
   const bekleyen = new Set();
   // Slave Merchant Scroll (deadsoft 751730000) / Merchant's Eye: tüm pazarların listesi (harcanmaz). Knight Cash sertifikaları: sağ tık → cash
   const PAZAR_GOZ = new Set([751730000, 810168000]);
