@@ -29,6 +29,39 @@ if (BOOT?.sb) Promise.resolve(BOOT.sb.from('items').select('num').eq('category',
   .then((l) => import('./esya.js').then((m) => m.betaEsyaAyarla(l)));   // BETA eşyaları (ayrı eşyalar, category 'beta'): ipucunda [BETA EŞYASI]; normal eşyalar etkilenmez
 if (BOOT?.sb) BOOT.sb.from('kostum_bonus').select('*').then(({ data }) => import('./esya.js').then((m) => m.kostumBonusAyarla(data)), () => { });   // kostüm efektleri ipucunda
 if (BOOT?.character) hud.nation(BOOT.character.nation);
+// --- PREMIUM BONUS SİSTEMİ (Kırdırılmadıysa her şey 0 / NONE döner) ---
+window.myBonus = {
+  active_code: 'NONE',
+  exp_boost: 0,
+  noah_boost: 0,
+  drop_multiplier: 1.0,
+  death_exp_loss_rate: 0.05,
+  npc_sell_multiplier: 1.0,
+  repair_discount: 0,
+  kill_np_bonus: 0,
+  free_stat_skill_reset: false
+};
+
+window.yenilePremiumBonus = async function () {
+  if (!BOOT?.sb || !BOOT?.character?.id) return window.myBonus;
+  try {
+    const { data } = await BOOT.sb.rpc('get_character_premium_bonus', {
+      p_char_id: BOOT.character.id
+    });
+    if (data?.[0]) {
+      window.myBonus = data[0];
+      console.log('Premium durumu:', window.myBonus);
+    }
+  } catch (e) {
+    console.warn('Premium bonus hatası:', e);
+  }
+  return window.myBonus;
+};
+
+// Oyuna girildiğinde Supabase'den mevcut premium durumunu sor
+window.yenilePremiumBonus();
+// ----------------------------------------------------------------------
+
 if (BOOT?.character?.name) import('./esya.js').then((m) => m.kendiAdAyarla(BOOT.character.name));   // <selfname>'s eşyalarda kendi adın
 // kask gizleme (envanter tikleri): normal kask (yuva 1) / kostüm kaskı (yuva 42) görünümden çıkarılır — diğer oyuncular da öyle görür
 const kaskGizle = () => { try { return JSON.parse(localStorage.getItem('ko-kask-gizle') || '{}'); } catch { return {}; } };
